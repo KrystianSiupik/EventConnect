@@ -18,7 +18,7 @@ namespace EventConnect.Services
 {
     public interface IAccountService {
         public string GenerateJwt(LoginDto dto);
-        public void RegisterUser(RegisterUserDto dto);
+        public string RegisterUser(RegisterUserDto dto);
     }
     public class AccountService : IAccountService
     {
@@ -58,7 +58,7 @@ namespace EventConnect.Services
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
             var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-            var expires = DateTime.Now.AddDays(_authenticationSettings.JwtExpireDays);
+            var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
             var token = new JwtSecurityToken(_authenticationSettings.JwtIssuer,
                 _authenticationSettings.JwtIssuer,
                 claims,
@@ -70,7 +70,7 @@ namespace EventConnect.Services
 
         }
 
-        public void RegisterUser(RegisterUserDto dto)
+        public string RegisterUser(RegisterUserDto dto)
         {
             var newUser = new User(){
                 Email = dto.Email,
@@ -84,6 +84,28 @@ namespace EventConnect.Services
 
             _dbContext.Users.Add(newUser);
             _dbContext.SaveChanges();
+
+            // Generowanie tokena JWT dla nowo utworzonego użytkownika
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, newUser.Id.ToString()),
+                new Claim(ClaimTypes.Name, $"{newUser.FirstName} {newUser.LastName}"),
+                new Claim(ClaimTypes.Role, $"{newUser.Role.Name}")
+            };
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
+            var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
+
+            var token = new JwtSecurityToken(
+                _authenticationSettings.JwtIssuer,
+                _authenticationSettings.JwtIssuer,
+                claims,
+                expires: expires,
+                signingCredentials: cred);
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            return tokenHandler.WriteToken(token); // Zwracamy token JWT
         }
     }
 }
