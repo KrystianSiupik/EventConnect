@@ -1,17 +1,22 @@
 import React from "react";
-import { useNavigate } from "react-router-dom"; // Importujemy useNavigate
+import { useNavigate } from "react-router-dom";
 import CustomButton from "./CustomButton";
 
 const Navbar = () => {
-  const navigate = useNavigate(); // Hook do nawigacji
+  const isLogged = localStorage.getItem("authToken");
+  const navigate = useNavigate();
 
-  // Funkcje do nawigowania po kliknięciu
   const goToHome = () => navigate("/");
   const goToEvents = () => navigate("/events");
   const goToSupport = () => {
     window.location.href = "#support";
   };
+
   const goToLogin = () => navigate("/login");
+  const goToLogout = () => {
+    navigate("/login");
+  };
+  const goToRegister = () => navigate("/register");
 
   return (
     <nav className="flex justify-between w-full items-center p-4 text-white">
@@ -33,13 +38,23 @@ const Navbar = () => {
           Support
         </li>
         <li>
-          <CustomButton
-            Customstyle={{ fontWeight: "bold" }}
-            filled
-            buttonAction={goToLogin}
-          >
-            Login
-          </CustomButton>
+          {isLogged ? (
+            <CustomButton
+              Customstyle={{ fontWeight: "bold" }}
+              filled
+              buttonAction={goToLogout} // Powinno być goToLogout, jeśli to funkcja wylogowywania
+            >
+              Logout
+            </CustomButton>
+          ) : (
+            <CustomButton
+              Customstyle={{ fontWeight: "bold" }}
+              filled
+              buttonAction={goToLogin} // Powinno być goToLogin, jeśli to funkcja logowania
+            >
+              Login
+            </CustomButton>
+          )}
         </li>
       </ul>
     </nav>
