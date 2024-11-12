@@ -10,6 +10,8 @@ import Logo from "../assets/logo.svg";
 import Google from "../assets/google.svg";
 import ArrowLeft from "../assets/arrowLeft.svg";
 import Where from "../assets/where.png";
+import Eye from "../assets/eye.svg";
+import EyeClosed from "../assets/eye_closed.svg";
 export const imagesImports = {
   HeroImage,
   Calendar,
@@ -23,4 +25,6 @@ export const imagesImports = {
   Google,
   ArrowLeft,
   Where,
+  Eye,
+  EyeClosed,
 };
