@@ -6,6 +6,7 @@ using EventConnect.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using EventConnect.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EventConnect.Controllers
 {
@@ -21,15 +22,15 @@ namespace EventConnect.Controllers
         
         [HttpPost("register")]
         public ActionResult RegisterUser([FromBody]RegisterUserDto dto){
-            _accountService.RegisterUser(dto);
-            return Ok();
+            var token = _accountService.RegisterUser(dto);
+            return Ok(new { token });
         }
 
         [HttpPost("login")]
         public ActionResult Login([FromBody] LoginDto dto)
         {
             var token = _accountService.GenerateJwt(dto);
-            return Ok(token);
+            return Ok(new { token });
         }
     }
 }

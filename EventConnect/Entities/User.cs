@@ -8,6 +8,7 @@ public class User
 	public string PasswordHash { get; set; }
 	public int RoleId { get; set; }
     public int? AddressId {get; set;}
+	public bool IsFirstLogin { get; set; } = true;
     public virtual Address Address {get; set;}
 	public virtual Role Role { get; set; }
 }
