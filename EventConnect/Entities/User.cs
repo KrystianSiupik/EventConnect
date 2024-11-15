@@ -14,4 +14,5 @@ public class User
 	public virtual Role Role { get; set; }
     public string? Description { get; set; }
     public virtual ICollection<Hobby> Hobbies { get; set; } = new List<Hobby>();
+	public bool IsFirstLogin { get; set; } = true;
 }

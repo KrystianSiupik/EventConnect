@@ -18,7 +18,7 @@ namespace EventConnect.Services
 {
     public interface IAccountService {
         public string GenerateJwt(LoginDto dto);
-        public string RegisterUser(RegisterUserDto dto);
+        public Task<string> RegisterUser(RegisterUserDto dto);
     }
     public class AccountService : IAccountService
     {
@@ -70,7 +70,7 @@ namespace EventConnect.Services
 
         }
 
-        public string RegisterUser(RegisterUserDto dto)
+        public async Task<string> RegisterUser(RegisterUserDto dto)
         {
             var newUser = new User(){
                 Email = dto.Email,
@@ -85,6 +85,11 @@ namespace EventConnect.Services
             _dbContext.Users.Add(newUser);
             _dbContext.SaveChanges();
 
+            newUser.Role = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Id == newUser.RoleId);
+            if (newUser.Role == null)
+            {
+                throw new InvalidOperationException("Role not found for the new user.");
+            }
             // Generowanie tokena JWT dla nowo utworzonego użytkownika
             var claims = new List<Claim>
             {

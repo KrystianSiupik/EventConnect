@@ -22,5 +22,9 @@ public class AppDbContext : DbContext
             .HasMany(u => u.Hobbies)
             .WithMany(h => h.Users)
             .UsingEntity(j => j.ToTable("UserHobbies"));
+
+        modelBuilder.Entity<User>()
+        .Property(u => u.IsFirstLogin)
+        .HasDefaultValue(true);
     }
 }
