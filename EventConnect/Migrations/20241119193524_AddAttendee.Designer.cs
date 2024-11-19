@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventConnect.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20241119191501_AddAttendees")]
-    partial class AddAttendees
+    [Migration("20241119193524_AddAttendee")]
+    partial class AddAttendee
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -66,7 +66,7 @@ namespace EventConnect.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Attendee");
+                    b.ToTable("Attendees");
                 });
 
             modelBuilder.Entity("Event", b =>
@@ -252,13 +252,13 @@ namespace EventConnect.Migrations
                     b.HasOne("Event", null)
                         .WithMany()
                         .HasForeignKey("EventId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

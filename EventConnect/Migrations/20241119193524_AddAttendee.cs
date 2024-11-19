@@ -6,13 +6,13 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace EventConnect.Migrations
 {
     /// <inheritdoc />
-    public partial class AddAttendees : Migration
+    public partial class AddAttendee : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Attendee",
+                name: "Attendees",
                 columns: table => new
                 {
                     UserId = table.Column<int>(type: "int", nullable: false),
@@ -21,24 +21,22 @@ namespace EventConnect.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Attendee", x => new { x.EventId, x.UserId });
+                    table.PrimaryKey("PK_Attendees", x => new { x.EventId, x.UserId });
                     table.ForeignKey(
-                        name: "FK_Attendee_Events_EventId",
+                        name: "FK_Attendees_Events_EventId",
                         column: x => x.EventId,
                         principalTable: "Events",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Attendee_Users_UserId",
+                        name: "FK_Attendees_Users_UserId",
                         column: x => x.UserId,
                         principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Attendee_UserId",
-                table: "Attendee",
+                name: "IX_Attendees_UserId",
+                table: "Attendees",
                 column: "UserId");
         }
 
@@ -46,7 +44,7 @@ namespace EventConnect.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Attendee");
+                name: "Attendees");
         }
     }
 }

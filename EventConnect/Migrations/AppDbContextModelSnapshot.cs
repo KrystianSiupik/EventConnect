@@ -63,7 +63,7 @@ namespace EventConnect.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Attendee");
+                    b.ToTable("Attendees");
                 });
 
             modelBuilder.Entity("Event", b =>
@@ -249,13 +249,13 @@ namespace EventConnect.Migrations
                     b.HasOne("Event", null)
                         .WithMany()
                         .HasForeignKey("EventId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

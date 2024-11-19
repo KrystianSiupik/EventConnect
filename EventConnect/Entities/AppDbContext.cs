@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
     public DbSet<Hobby> Hobbies { get; set; }
     public DbSet<Event> Events { get; set; }
     public DbSet<Localization> Localizations { get; set; }
+    public DbSet<Attendee> Attendees { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,11 +33,6 @@ public class AppDbContext : DbContext
         // EVENT
 
         modelBuilder.Entity<Event>()
-            .HasMany(u => u.Categories)
-            .WithMany(h => h.Events)
-            .UsingEntity("EventCategories");
-
-        modelBuilder.Entity<Event>()
             .HasOne(u => u.Organizer)
             .WithMany(h => h.OrganizedEvents)
             .HasForeignKey(e => e.OrganizerId);
@@ -43,8 +40,15 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Event>()
             .HasMany(u => u.Attendees)
             .WithMany(h => h.AttendedEvents)
-            .UsingEntity<Attendee>();
-        
+            .UsingEntity<Attendee>(
+                l => l.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction),
+                r => r.HasOne<Event>().WithMany().HasForeignKey(e => e.EventId).OnDelete(DeleteBehavior.NoAction));
+
+        modelBuilder.Entity<Event>()
+            .HasMany(u => u.Categories)
+            .WithMany(h => h.Events)
+            .UsingEntity("EventCategories");
+
         modelBuilder.Entity<Event>()
             .Property(u => u.PriceOfEntry)
             .HasDefaultValue(0.00F);
