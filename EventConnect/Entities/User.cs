@@ -9,7 +9,7 @@ public class User
 	public DateTime? DateOfBirth { get; set; }
 	public string PasswordHash { get; set; }
 	public int RoleId { get; set; }
-    public int? AddressId {get; set;}
+    public int? AddressId { get; set; }
     public string? Description { get; set; }
     public bool IsFirstLogin { get; set; } = true;
 
