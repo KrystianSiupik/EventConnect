@@ -43,7 +43,54 @@ namespace EventConnect.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Address");
+                    b.ToTable("Addresses");
+                });
+
+            modelBuilder.Entity("Event", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LocalisationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LocalizationId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("MaxAttendance")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OrganizerId")
+                        .HasColumnType("int");
+
+                    b.Property<float>("PriceOfEntry")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0f);
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LocalizationId");
+
+                    b.HasIndex("OrganizerId");
+
+                    b.ToTable("Events");
                 });
 
             modelBuilder.Entity("EventConnect.Entities.Hobby", b =>
@@ -63,6 +110,21 @@ namespace EventConnect.Migrations
                     b.ToTable("Hobbies");
                 });
 
+            modelBuilder.Entity("EventHobby", b =>
+                {
+                    b.Property<int>("CategoriesId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EventsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CategoriesId", "EventsId");
+
+                    b.HasIndex("EventsId");
+
+                    b.ToTable("EventCategories", (string)null);
+                });
+
             modelBuilder.Entity("HobbyUser", b =>
                 {
                     b.Property<int>("HobbiesId")
@@ -76,6 +138,23 @@ namespace EventConnect.Migrations
                     b.HasIndex("UsersId");
 
                     b.ToTable("UserHobbies", (string)null);
+                });
+
+            modelBuilder.Entity("Localization", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Coordinates")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Localizations");
                 });
 
             modelBuilder.Entity("Role", b =>
@@ -145,6 +224,40 @@ namespace EventConnect.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Event", b =>
+                {
+                    b.HasOne("Localization", "Localization")
+                        .WithMany("Events")
+                        .HasForeignKey("LocalizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("User", "Organizer")
+                        .WithMany("Events")
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Localization");
+
+                    b.Navigation("Organizer");
+                });
+
+            modelBuilder.Entity("EventHobby", b =>
+                {
+                    b.HasOne("EventConnect.Entities.Hobby", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Event", null)
+                        .WithMany()
+                        .HasForeignKey("EventsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HobbyUser", b =>
                 {
                     b.HasOne("EventConnect.Entities.Hobby", null)
@@ -175,6 +288,16 @@ namespace EventConnect.Migrations
                     b.Navigation("Address");
 
                     b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("Localization", b =>
+                {
+                    b.Navigation("Events");
+                });
+
+            modelBuilder.Entity("User", b =>
+                {
+                    b.Navigation("Events");
                 });
 #pragma warning restore 612, 618
         }

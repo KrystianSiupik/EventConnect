@@ -10,9 +10,11 @@ public class User
 	public string PasswordHash { get; set; }
 	public int RoleId { get; set; }
     public int? AddressId {get; set;}
-    public virtual Address Address {get; set;}
-	public virtual Role Role { get; set; }
     public string? Description { get; set; }
+    public bool IsFirstLogin { get; set; } = true;
+
+    public virtual Address Address { get; set; }
+    public virtual Role Role { get; set; }
     public virtual ICollection<Hobby> Hobbies { get; set; } = new List<Hobby>();
-	public bool IsFirstLogin { get; set; } = true;
+    public virtual ICollection<Event> Events { get; set; } = new List<Event>();
 }
