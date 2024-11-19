@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventConnect.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20241119193524_AddAttendee")]
+    [Migration("20241119195704_AddAttendee")]
     partial class AddAttendee
     {
         /// <inheritdoc />
@@ -82,9 +82,6 @@ namespace EventConnect.Migrations
 
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
-
-                    b.Property<int>("LocalisationId")
-                        .HasColumnType("int");
 
                     b.Property<int>("LocalizationId")
                         .HasColumnType("int");

@@ -11,6 +11,10 @@ namespace EventConnect.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropColumn(
+                name: "LocalisationId",
+                table: "Events");
+
             migrationBuilder.CreateTable(
                 name: "Attendees",
                 columns: table => new
@@ -45,6 +49,13 @@ namespace EventConnect.Migrations
         {
             migrationBuilder.DropTable(
                 name: "Attendees");
+
+            migrationBuilder.AddColumn<int>(
+                name: "LocalisationId",
+                table: "Events",
+                type: "int",
+                nullable: false,
+                defaultValue: 0);
         }
     }
 }

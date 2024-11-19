@@ -6,7 +6,7 @@ public class Event
     public string Name { get; set; }
     public string? Description { get; set; }
     public int OrganizerId { get; set; }
-    public int LocalisationId { get; set; }
+    public int LocalizationId { get; set; }
     public uint MaxAttendance {  get; set; }
     public float PriceOfEntry { get; set; } = 0.00F;
     public DateTime StartDate {  get; set; }

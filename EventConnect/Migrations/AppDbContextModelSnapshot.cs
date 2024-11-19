@@ -80,9 +80,6 @@ namespace EventConnect.Migrations
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("LocalisationId")
-                        .HasColumnType("int");
-
                     b.Property<int>("LocalizationId")
                         .HasColumnType("int");
 
