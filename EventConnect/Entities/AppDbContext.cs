@@ -17,28 +17,42 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // USER
+
         modelBuilder.Entity<User>()
             .HasMany(u => u.Hobbies)
             .WithMany(h => h.Users)
-            .UsingEntity(j => j.ToTable("UserHobbies"));
+            .UsingEntity("UserHobbies");
 
         modelBuilder.Entity<User>()
             .Property(u => u.IsFirstLogin)
             .HasDefaultValue(true);
 
+        // EVENT
 
         modelBuilder.Entity<Event>()
             .HasMany(u => u.Categories)
             .WithMany(h => h.Events)
-            .UsingEntity(j => j.ToTable("EventCategories"));
+            .UsingEntity("EventCategories");
 
         modelBuilder.Entity<Event>()
             .HasOne(u => u.Organizer)
-            .WithMany(h => h.Events)
+            .WithMany(h => h.OrganizedEvents)
             .HasForeignKey(e => e.OrganizerId);
 
         modelBuilder.Entity<Event>()
+            .HasMany(u => u.Attendees)
+            .WithMany(h => h.AttendedEvents)
+            .UsingEntity<Attendee>();
+        
+        modelBuilder.Entity<Event>()
             .Property(u => u.PriceOfEntry)
             .HasDefaultValue(0.00F);
+
+        // ATTENDEE
+
+        modelBuilder.Entity<Attendee>()
+            .Property(u => u.CreationDate)
+            .HasDefaultValueSql("getdate()");
     }
 }

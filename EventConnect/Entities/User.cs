@@ -16,5 +16,6 @@ public class User
     public virtual Address Address { get; set; }
     public virtual Role Role { get; set; }
     public virtual ICollection<Hobby> Hobbies { get; set; } = new List<Hobby>();
-    public virtual ICollection<Event> Events { get; set; } = new List<Event>();
+    public virtual ICollection<Event> OrganizedEvents { get; set; } = new List<Event>();
+    public virtual ICollection<Event> AttendedEvents { get; set; } = new List<Event>();
 }
