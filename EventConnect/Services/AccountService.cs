@@ -13,18 +13,21 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using EventConnect.Exceptions;
 
-
 namespace EventConnect.Services
 {
-    public interface IAccountService {
+    public interface IAccountService
+    {
         public string GenerateJwt(LoginDto dto);
         public Task<string> RegisterUser(RegisterUserDto dto);
+        public Task AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description);
     }
+
     public class AccountService : IAccountService
     {
         private readonly AppDbContext _dbContext;
         private readonly IPasswordHasher<User> _passwordHasher;
         private readonly AuthenticationSettings _authenticationSettings;
+
         public AccountService(AppDbContext dbContext, IPasswordHasher<User> passwordHasher, AuthenticationSettings authenticationSettings)
         {
             _authenticationSettings = authenticationSettings;
@@ -38,13 +41,13 @@ namespace EventConnect.Services
             .Include(u => u.Role)
             .FirstOrDefault(u => u.Email == dto.Email);
 
-            if(user is null)
+            if (user is null)
             {
                 throw new BadRequestException("Invalid username or password");
             }
 
             var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
-            if(result == PasswordVerificationResult.Failed)
+            if (result == PasswordVerificationResult.Failed)
             {
                 throw new BadRequestException("Invalid username or password");
             }
@@ -72,11 +75,13 @@ namespace EventConnect.Services
 
         public async Task<string> RegisterUser(RegisterUserDto dto)
         {
-            var newUser = new User(){
+            var newUser = new User()
+            {
                 Email = dto.Email,
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
-                RoleId = dto.RoleId
+                RoleId = dto.RoleId,
+                IsFirstLogin = true
             };
 
             var hashPassword = _passwordHasher.HashPassword(newUser, dto.Password);
@@ -111,6 +116,35 @@ namespace EventConnect.Services
 
             var tokenHandler = new JwtSecurityTokenHandler();
             return tokenHandler.WriteToken(token); // Zwracamy token JWT
+        }
+
+        public async Task AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description)
+        {
+            var user = await _dbContext.Users.Include(u => u.Hobbies).FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null)
+            {
+                throw new NotFoundException("User not found");
+            }
+
+            if (!user.IsFirstLogin)
+            {
+                throw new InvalidOperationException("Hobbies and description can only be assigned during the first login");
+            }
+
+            if (hobbyIds != null && hobbyIds.Any())
+            {
+                var hobbies = await _dbContext.Hobbies.Where(h => hobbyIds.Contains(h.Id)).ToListAsync();
+                user.Hobbies = hobbies;
+            }
+
+            if (!string.IsNullOrEmpty(description))
+            {
+                user.Description = description;
+            }
+
+            user.IsFirstLogin = false;
+
+            await _dbContext.SaveChangesAsync();
         }
     }
 }
