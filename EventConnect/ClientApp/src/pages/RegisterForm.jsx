@@ -48,7 +48,7 @@ const RegisterForm = () => {
   const onSubmit = (values) => {
     console.log("Form data", values);
     axios
-      .post("https://localhost:7127/account/register", values)
+      .post("https://localhost:7127/api/account/register", values)
       .then((response) => {
         const token = response.data.token.result;
         localStorage.setItem("authToken", token);
