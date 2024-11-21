@@ -15,8 +15,8 @@ const Navbar = () => {
   const goToLogin = () => navigate("/login");
   const goToLogout = () => {
     navigate("/login");
+    localStorage.removeItem("authToken");
   };
-  const goToRegister = () => navigate("/register");
 
   return (
     <nav className="flex justify-between w-full items-center p-4 text-white">

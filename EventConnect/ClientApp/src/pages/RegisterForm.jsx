@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import React from "react";
+import { Formik, Form, Field } from "formik";
 import * as yup from "yup";
 import CustomButton from "../components/CustomButton";
 import { imagesImports } from "../utilities/imagesImports";
@@ -50,9 +50,10 @@ const RegisterForm = () => {
     axios
       .post("https://localhost:7127/account/register", values)
       .then((response) => {
-        console.log("User registered successfully:", response.data);
-        // handle successful registration, e.g. navigate to login page
-        navigate("/login");
+        const token = response.data.token.result;
+        localStorage.setItem("authToken", token);
+
+        navigate("/events");
       })
       .catch((error) => {
         console.error("Registration error:", error);
@@ -82,7 +83,6 @@ const RegisterForm = () => {
           >
             {({ errors, touched, isValid, isSubmitting }) => (
               <Form className="space-y-4 w-full max-w-sm px-4 flex flex-col gap-1">
-                {/* First Name */}
                 <div>
                   <Field
                     type="text"
@@ -162,7 +162,11 @@ const RegisterForm = () => {
                   >
                     Register
                   </CustomButton>
-                  <CustomButton outline={true} Customstyle={{ width: "150px" }}>
+                  <CustomButton
+                    outline={true}
+                    type="button"
+                    Customstyle={{ width: "150px" }}
+                  >
                     <img src={imagesImports.Google} className="h-6" alt="" />{" "}
                     Google
                   </CustomButton>
