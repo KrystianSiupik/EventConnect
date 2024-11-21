@@ -88,7 +88,7 @@ namespace EventConnect.Services
             newUser.PasswordHash = hashPassword;
 
             _dbContext.Users.Add(newUser);
-            _dbContext.SaveChanges();
+            await _dbContext.SaveChangesAsync();
 
             newUser.Role = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Id == newUser.RoleId);
             if (newUser.Role == null)
@@ -120,31 +120,40 @@ namespace EventConnect.Services
 
         public async Task AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description)
         {
-            var user = await _dbContext.Users.Include(u => u.Hobbies).FirstOrDefaultAsync(u => u.Id == userId);
-            if (user == null)
+            try
             {
-                throw new NotFoundException("User not found");
-            }
+                var user = await _dbContext.Users.Include(u => u.Hobbies).FirstOrDefaultAsync(u => u.Id == userId);
+                if (user == null)
+                {
+                    throw new NotFoundException("User not found");
+                }
 
-            if (!user.IsFirstLogin)
+                if (!user.IsFirstLogin)
+                {
+                    throw new InvalidOperationException("Hobbies and description can only be assigned during the first login");
+                }
+
+                if (hobbyIds != null && hobbyIds.Any())
+                {
+                    var hobbies = await _dbContext.Hobbies.Where(h => hobbyIds.Contains(h.Id)).ToListAsync();
+                    user.Hobbies = hobbies;
+                }
+
+                if (!string.IsNullOrEmpty(description))
+                {
+                    user.Description = description;
+                }
+
+                user.IsFirstLogin = false;
+
+                await _dbContext.SaveChangesAsync();
+            }
+            catch (Exception ex)
             {
-                throw new InvalidOperationException("Hobbies and description can only be assigned during the first login");
+                Console.WriteLine("Error in AssignHobbiesAndDescription: " + ex.Message);
+                throw;
             }
-
-            if (hobbyIds != null && hobbyIds.Any())
-            {
-                var hobbies = await _dbContext.Hobbies.Where(h => hobbyIds.Contains(h.Id)).ToListAsync();
-                user.Hobbies = hobbies;
-            }
-
-            if (!string.IsNullOrEmpty(description))
-            {
-                user.Description = description;
-            }
-
-            user.IsFirstLogin = false;
-
-            await _dbContext.SaveChangesAsync();
         }
+
     }
 }

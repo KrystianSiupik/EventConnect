@@ -29,7 +29,7 @@ const LoginForm = () => {
 
     // Make POST request to login the user
     axios
-      .post("https://localhost:7127/account/login", data) // Change to login endpoint
+      .post("https://localhost:7127/api/account/login", data) // Change to login endpoint
       .then((response) => {
         const token = response.data.token;
         localStorage.setItem("authToken", token);

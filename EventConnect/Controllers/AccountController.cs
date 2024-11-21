@@ -7,22 +7,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using EventConnect.Services;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace EventConnect.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class AccountController : ControllerBase
     {
         private readonly IAccountService _accountService;
         public AccountController(IAccountService accountService)
         {
-            _accountService = accountService;  
+            _accountService = accountService;
         }
-        
+
         [HttpPost("register")]
-        public ActionResult RegisterUser([FromBody]RegisterUserDto dto){
-            var token = _accountService.RegisterUser(dto);
+        public async Task<ActionResult> RegisterUser([FromBody] RegisterUserDto dto)
+        {
+            var token = await _accountService.RegisterUser(dto);
             return Ok(new { token });
         }
 
@@ -31,6 +33,15 @@ namespace EventConnect.Controllers
         {
             var token = _accountService.GenerateJwt(dto);
             return Ok(new { token });
+        }
+
+        [HttpPost("assign-hobbies-and-description")]
+        [Authorize]
+        public async Task<ActionResult> AssignHobbiesAndDescription([FromBody] AssignHobbiesAndDescriptionDto dto)
+        {
+            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
+            await _accountService.AssignHobbiesAndDescription(userId, dto.HobbyIds, dto.Description);
+            return Ok();
         }
     }
 }
