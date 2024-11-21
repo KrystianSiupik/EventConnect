@@ -53,7 +53,7 @@ const RegisterForm = () => {
         const token = response.data.token.result;
         localStorage.setItem("authToken", token);
 
-        navigate("/events");
+          navigate("/login");
       })
       .catch((error) => {
         console.error("Registration error:", error);
