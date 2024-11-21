@@ -2,7 +2,7 @@ import React from "react";
 import CardInfo from "./CardInfo";
 import textContents from "../utilities/textContents";
 
-const instructionSection = () => {
+const InstructionSection = () => {
   return (
     <div className="flex flex-col gap-[12rem]">
       <div className="flex justify-between items-center">
@@ -51,4 +51,4 @@ const instructionSection = () => {
   );
 };
 
-export default instructionSection;
+export default InstructionSection;

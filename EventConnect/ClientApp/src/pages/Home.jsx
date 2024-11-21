@@ -2,11 +2,12 @@ import React from "react";
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import InfoSection from "../components/InfoSection";
-import InstructionSection from "../components/InstructionSection";
+
 import { imagesImports } from "../utilities/imagesImports";
 import Baner from "../components/Baner";
 import ContactForm from "../components/ContactForm";
 import Footer from "../components/Footer";
+// import InstructionSection from "../components/InstructionSection";
 const Home = () => {
   return (
     <>
@@ -20,10 +21,10 @@ const Home = () => {
       <div className=" w-full bg-black py-12 px-4 ">
         <InfoSection />
       </div>
-
+      {/* 
       <div className="w-full bg-black py-12 px-4">
         <InstructionSection />
-      </div>
+      </div> */}
       <div className="w-full bg-black py-12 px-4">
         <Baner />
       </div>
