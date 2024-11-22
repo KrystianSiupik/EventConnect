@@ -9,10 +9,13 @@ public class User
 	public DateTime? DateOfBirth { get; set; }
 	public string PasswordHash { get; set; }
 	public int RoleId { get; set; }
-    public int? AddressId {get; set;}
-    public virtual Address Address {get; set;}
-	public virtual Role Role { get; set; }
+    public int? AddressId { get; set; }
     public string? Description { get; set; }
+    public bool IsFirstLogin { get; set; } = true;
+
+    public virtual Address Address { get; set; }
+    public virtual Role Role { get; set; }
     public virtual ICollection<Hobby> Hobbies { get; set; } = new List<Hobby>();
-	public bool IsFirstLogin { get; set; } = true;
+    public virtual ICollection<Event> OrganizedEvents { get; set; } = new List<Event>();
+    public virtual ICollection<Event> AttendedEvents { get; set; } = new List<Event>();
 }
