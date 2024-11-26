@@ -85,4 +85,6 @@ app.MapControllerRoute(
 
 app.MapFallbackToFile("index.html");
 
+app.UseDeveloperExceptionPage();
+
 app.Run();

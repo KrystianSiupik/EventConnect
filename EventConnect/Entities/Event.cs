@@ -9,8 +9,8 @@ public class Event
     public int LocalizationId { get; set; }
     public uint MaxAttendance {  get; set; }
     public float PriceOfEntry { get; set; } = 0.00F;
-    public DateTime StartDate {  get; set; }
-    public DateTime? EndDate { get; set; }
+    public DateTime? StartDate {  get; set; } = DateTime.Today; 
+    public DateTime? EndDate { get; set; } = DateTime.Today;
 
     public virtual User Organizer { get; set; }
     public virtual ICollection<User> Attendees { get; set; } = new List<User>();
