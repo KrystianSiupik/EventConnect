@@ -10,5 +10,6 @@ namespace EventConnect
         public string JwtKey {get; set;}
         public int JwtExpireHours {get; set;}
         public string JwtIssuer {get; set;}
+        public string GoogleClientId { get; internal set; }
     }
 }

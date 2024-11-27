@@ -12,6 +12,7 @@ using System.IdentityModel.Tokens.Jwt;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using EventConnect.Exceptions;
+using Google.Apis.Auth;
 
 namespace EventConnect.Services
 {
@@ -20,6 +21,8 @@ namespace EventConnect.Services
         public string GenerateJwt(LoginDto dto);
         public Task<string> RegisterUser(RegisterUserDto dto);
         public Task AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description);
+        public Task<GoogleJsonWebSignature.Payload> VerifyGoogleToken(string token);
+        public Task<string> GenerateJwtForGoogleUser(GoogleJsonWebSignature.Payload payload);
     }
 
     public class AccountService : IAccountService
@@ -34,7 +37,59 @@ namespace EventConnect.Services
             _passwordHasher = passwordHasher;
             _dbContext = dbContext;
         }
+        public async Task<GoogleJsonWebSignature.Payload> VerifyGoogleToken(string token)
+        {
+            var settings = new GoogleJsonWebSignature.ValidationSettings()
+            {
+                Audience = new List<string>() { _authenticationSettings.GoogleClientId }
+            };
 
+            var payload = await GoogleJsonWebSignature.ValidateAsync(token, settings);
+            return payload;
+        }
+        public async Task<string> GenerateJwtForGoogleUser(GoogleJsonWebSignature.Payload payload)
+        {
+            var user = await _dbContext.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.Email == payload.Email);
+
+            if (user == null)
+            {
+                // Jeśli użytkownik nie istnieje, utwórz nowego użytkownika
+                user = new User
+                {
+                    Email = payload.Email,
+                    FirstName = payload.GivenName,
+                    LastName = payload.FamilyName,
+                    RoleId = 1, // Domyślna rola, zmień według potrzeb
+                    IsFirstLogin = true
+                };
+
+                _dbContext.Users.Add(user);
+                await _dbContext.SaveChangesAsync();
+            }
+
+            var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
+            new Claim(ClaimTypes.Role, $"{user.Role.Name}")
+        };
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
+            var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
+
+            var token = new JwtSecurityToken(
+                _authenticationSettings.JwtIssuer,
+                _authenticationSettings.JwtIssuer,
+                claims,
+                expires: expires,
+                signingCredentials: cred);
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            return tokenHandler.WriteToken(token);
+        }
         public string GenerateJwt(LoginDto dto)
         {
             var user = _dbContext.Users
