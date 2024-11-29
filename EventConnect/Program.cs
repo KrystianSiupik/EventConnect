@@ -54,8 +54,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("AppDbConnection"))
 );
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IValidator<RegisterUserDto>, RegisterUserDtoValidator>();
+builder.Services.AddScoped<IValidator<CreateEventDto>, CreateEventDtoValidator>();
 builder.Services.AddScoped<ErrorHandlingMiddleware>();
 
 var app = builder.Build();
@@ -84,5 +86,7 @@ app.MapControllerRoute(
 );
 
 app.MapFallbackToFile("index.html");
+
+app.UseDeveloperExceptionPage();
 
 app.Run();
