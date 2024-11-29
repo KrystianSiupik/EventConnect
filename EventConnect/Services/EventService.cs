@@ -15,7 +15,7 @@ namespace EventConnect.Services
     {
         public Task<List<EventDto>> GetEvents();
         public Task<EventDto> GetEvent(int id);
-        public Task<Event> CreateEvent(CreateEventDto newEventDto);
+        public Task<EventDto> CreateEvent(CreateEventDto newEventDto);
         public Task<bool> UpdateEvent(int id, UpdateEventDto updatedEvent);
         public Task<bool> DeleteEvent(int id);
     }
@@ -95,24 +95,26 @@ namespace EventConnect.Services
             return eventDto;
         }
 
-        public async Task<Event> CreateEvent(CreateEventDto newEventDto)
+        public async Task<EventDto> CreateEvent(CreateEventDto dto)
         {
             var newEvent = new Event
             {
-                Name = newEventDto.Name,
-                Description = newEventDto.Description,
-                OrganizerId = newEventDto.OrganizerId,
-                LocalizationId = newEventDto.LocalizationId,
-                MaxAttendance = newEventDto.MaxAttendance,
-                PriceOfEntry = newEventDto.PriceOfEntry,
-                StartDate = newEventDto.StartDate,
-                EndDate = newEventDto.EndDate
+                Name = dto.Name,
+                Description = dto.Description,
+                OrganizerId = dto.OrganizerId,
+                LocalizationId = dto.LocalizationId,
+                MaxAttendance = dto.MaxAttendance,
+                PriceOfEntry = dto.PriceOfEntry,
+                StartDate = dto.StartDate,
+                EndDate = dto.EndDate
             };
 
             _dbContext.Events.Add(newEvent);
-            await _dbContext.SaveChangesAsync();   
-                
-            return newEvent;
+            await _dbContext.SaveChangesAsync();
+
+            var newEventDto = await GetEvent(newEvent.Id);
+
+            return newEventDto;
         }
 
         // TODO: Add validation to UpdateEvent!

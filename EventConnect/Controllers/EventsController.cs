@@ -49,17 +49,15 @@ namespace EventConnect.Controllers
 
         [Route ("create")]
         [HttpPost]
-
-
-        public async Task<ActionResult<Event>> CreateEvent([FromBody] CreateEventDto newEventDto)
+        public async Task<ActionResult<EventDto>> CreateEvent([FromBody] CreateEventDto dto)
         {
             // Bind and validation checks are done automatically, don't add it here
             // To change or check validation, see CreateEventDtoValidator.cs in Models/Validators
 
             try
             {
-                var newEvent = await _eventService.CreateEvent(newEventDto);
-                return CreatedAtAction(nameof(GetEvent), new { id = newEvent.Id }, newEventDto);
+                var newEventDto = await _eventService.CreateEvent(dto);
+                return CreatedAtAction(nameof(GetEvent), new { id = newEventDto.Id }, newEventDto);
             }
             catch (Exception ex)
             {
