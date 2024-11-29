@@ -13,6 +13,23 @@ namespace EventConnect.Models.Validators
             RuleFor(x => x.PriceOfEntry)
                 .GreaterThanOrEqualTo(0);
 
+            RuleFor(x => x.Categories)
+                .Custom((value, context) =>
+                {
+                    if (value != null && value.Any())
+                    {
+                        var categoryIdsInDb = dbContext.Hobbies
+                            .Where(h => value.Contains(h.Id))
+                            .Select(h => h.Id)
+                            .ToList();
+
+                        if (categoryIdsInDb.Count != value.Count)
+                        {
+                            context.AddFailure("Categories", "One or more hobbies do not exist.");
+                        }
+                    }
+                });
+
             RuleFor(x => x.OrganizerId)
                 .Custom((value, context) =>
                 {

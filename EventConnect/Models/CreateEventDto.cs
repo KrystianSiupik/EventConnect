@@ -1,3 +1,5 @@
+using EventConnect.Entities;
+
 public class CreateEventDto
 {
     public string Name { get; set; }
@@ -8,4 +10,5 @@ public class CreateEventDto
     public float PriceOfEntry { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
+    public List<int>? Categories {  get; set; }
 }

@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using System.Text.Json;
 using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
-using FluentValidation;
 
 namespace EventConnect.Controllers
 {

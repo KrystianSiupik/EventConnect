@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
 using EventConnect.Exceptions;
 using System.ComponentModel.DataAnnotations;
+using EventConnect.Entities;
 
 namespace EventConnect.Services
 {
@@ -105,11 +106,15 @@ namespace EventConnect.Services
                 LocalizationId = dto.LocalizationId,
                 MaxAttendance = dto.MaxAttendance,
                 PriceOfEntry = dto.PriceOfEntry,
-                StartDate = dto.StartDate,
-                EndDate = dto.EndDate
+                StartDate = dto.StartDate ?? DateTime.Today,
+                EndDate = dto.EndDate,
+                Categories = await _dbContext.Hobbies
+                    .Where(h => dto.Categories.Contains(h.Id))
+                    .ToListAsync()
             };
 
             _dbContext.Events.Add(newEvent);
+
             await _dbContext.SaveChangesAsync();
 
             var newEventDto = await GetEvent(newEvent.Id);
