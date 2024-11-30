@@ -35,6 +35,19 @@ namespace EventConnect.Controllers
             return Ok(new { token });
         }
 
+        [HttpPost("google-login")]
+        public async Task<ActionResult> GoogleLogin([FromBody] GoogleLoginDto dto)
+        {
+            var payload = await _accountService.VerifyGoogleToken(dto.Token);
+            if (payload == null)
+            {
+                return Unauthorized("Invalid Google token.");
+            }
+
+            var token = _accountService.GenerateJwtForGoogleUser(payload);
+            return Ok(new { token });
+        }
+
         [HttpPost("assign-hobbies-and-description")]
         [Authorize]
         public async Task<ActionResult> AssignHobbiesAndDescription([FromBody] AssignHobbiesAndDescriptionDto dto)
