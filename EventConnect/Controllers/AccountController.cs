@@ -40,8 +40,8 @@ namespace EventConnect.Controllers
         public async Task<ActionResult> AssignHobbiesAndDescription([FromBody] AssignHobbiesAndDescriptionDto dto)
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
-            await _accountService.AssignHobbiesAndDescription(userId, dto.HobbyIds, dto.Description);
-            return Ok();
+            var result = await _accountService.AssignHobbiesAndDescription(userId, dto.HobbyIds, dto.Description);
+            return Ok(new { isFirstLogin = !result });
         }
     }
 }

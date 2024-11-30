@@ -9,6 +9,7 @@ import axios from "axios";
 const UserInformationForm = () => {
     const [hobbies, setHobbies] = useState([]);
     const [description, setDescription] = useState("");
+    const [isFirstLogin, setIsFirstLogin] = useState(true);
 
     const { steps, currentStepIndex, step, isFirstStep, isLastStep, back, next } =
         useMultiStepHook([
@@ -26,11 +27,11 @@ const UserInformationForm = () => {
                 console.log("Submitting form with data:", {
                     hobbyIds: hobbies,
                     description: description,
-                }); // Dodaj logowanie
+                });
 
-                const token = localStorage.getItem("authToken"); // Zak³adam, ¿e token jest przechowywany w localStorage
+                const token = localStorage.getItem("authToken");
 
-                await axios.post("https://localhost:7127/api/account/assign-hobbies-and-description", {
+                const response = await axios.post("https://localhost:7127/api/account/assign-hobbies-and-description", {
                     hobbyIds: hobbies,
                     description: description,
                 }, {
@@ -39,6 +40,7 @@ const UserInformationForm = () => {
                     }
                 });
 
+                setIsFirstLogin(response.data.isFirstLogin);
                 alert("Form submitted successfully!");
             } catch (error) {
                 console.error("Error submitting form:", error);
@@ -74,14 +76,17 @@ const UserInformationForm = () => {
                             <button
                                 type="submit"
                                 className={`px-4 py-2 rounded ${isLastStep
-                                        ? "bg-green-600 hover:bg-green-500"
-                                        : "bg-blue-600 hover:bg-blue-500"
+                                    ? "bg-green-600 hover:bg-green-500"
+                                    : "bg-blue-600 hover:bg-blue-500"
                                     } text-white`}
                             >
                                 {isLastStep ? "Submit" : "Next"}
                             </button>
                         </div>
                     </form>
+                    {!isFirstLogin && (
+                        <p className="text-green-500 mt-4">First login completed successfully!</p>
+                    )}
                 </div>
             </div>
         </div>
