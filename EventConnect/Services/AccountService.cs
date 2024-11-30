@@ -20,7 +20,7 @@ namespace EventConnect.Services
     {
         public string GenerateJwt(LoginDto dto);
         public Task<string> RegisterUser(RegisterUserDto dto);
-        public Task AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description);
+        public Task<bool> AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description);
         public Task<GoogleJsonWebSignature.Payload> VerifyGoogleToken(string token);
         public Task<string> GenerateJwtForGoogleUser(GoogleJsonWebSignature.Payload payload);
     }
