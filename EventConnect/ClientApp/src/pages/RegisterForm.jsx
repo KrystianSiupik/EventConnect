@@ -50,14 +50,14 @@ const RegisterForm = () => {
     axios
       .post("https://localhost:7127/api/account/register", values)
       .then((response) => {
-        const token = response.data.token.result;
+        const token = response.data.token;
+
         localStorage.setItem("authToken", token);
 
-          navigate("/login");
+        navigate("/events");
       })
       .catch((error) => {
         console.error("Registration error:", error);
-        // handle error (show error message to user)
       });
   };
 

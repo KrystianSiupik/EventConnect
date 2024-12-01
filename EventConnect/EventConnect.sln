@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.002.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EventConnect", "EventConnect.csproj", "{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2BA5ACFA-F4F0-4F21-8EE3-B3BDBA5C8279}
+	EndGlobalSection
+EndGlobal
