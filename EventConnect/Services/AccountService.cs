@@ -19,7 +19,7 @@ namespace EventConnect.Services
     {
         public string GenerateJwt(LoginDto dto);
         public Task<string> RegisterUser(RegisterUserDto dto);
-        public Task AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description);
+        public Task<bool> AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description);
     }
 
     public class AccountService : IAccountService
@@ -118,7 +118,7 @@ namespace EventConnect.Services
             return tokenHandler.WriteToken(token); // Zwracamy token JWT
         }
 
-        public async Task AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description)
+        public async Task<bool> AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description)
         {
             try
             {
@@ -147,6 +147,8 @@ namespace EventConnect.Services
                 user.IsFirstLogin = false;
 
                 await _dbContext.SaveChangesAsync();
+
+                return true;
             }
             catch (Exception ex)
             {
@@ -154,6 +156,7 @@ namespace EventConnect.Services
                 throw;
             }
         }
+
 
     }
 }

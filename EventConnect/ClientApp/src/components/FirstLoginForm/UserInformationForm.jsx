@@ -6,11 +6,11 @@ import UserDescription from "./UserDescription";
 import UserHobby from "./UserHobby";
 import axios from "axios";
 import { Navigate } from "react-router-dom";
-import gsap from "gsap";
 
 const UserInformationForm = () => {
   const [hobbies, setHobbies] = useState([]); // Globalny stan hobby
   const [description, setDescription] = useState(""); // Globalny stan opisu
+  const [isFirstLogin, setIsFirstLogin] = useState(true); // Flaga dla pierwszego logowania
 
   const { steps, currentStepIndex, step, isFirstStep, isLastStep, back, next } =
     useMultiStepHook([
@@ -35,7 +35,7 @@ const UserInformationForm = () => {
 
         const token = localStorage.getItem("authToken");
 
-        await axios.post(
+        const response = await axios.post(
           "https://localhost:7127/api/account/assign-hobbies-and-description",
           {
             hobbyIds: hobbies,
@@ -48,21 +48,14 @@ const UserInformationForm = () => {
           }
         );
 
-        <Navigate to="/" />;
+        setIsFirstLogin(response.data.isFirstLogin);
+        alert("Form submitted successfully!");
       } catch (error) {
         console.error("Error submitting form:", error);
         alert("Error submitting form. Please try again.");
       }
     }
   };
-
-  // const handleMouseEnter = (e) => {
-  //   const target = e.currentTarget;
-  //   gsap.to(target, {
-  //     rotate: 360, // Szary kolor na hover
-  //     duration: 5,
-  //   });
-  // }; cos tu zrobiuc
 
   return (
     <div className="relative h-[80vh] w-[40vw] border-white border-2 text-white gradient-bg">
@@ -99,6 +92,11 @@ const UserInformationForm = () => {
               </button>
             </div>
           </form>
+          {!isFirstLogin && (
+            <p className="text-green-500 mt-4">
+              First login completed successfully!
+            </p>
+          )}
         </div>
       </div>
     </div>

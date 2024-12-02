@@ -53,7 +53,7 @@ const RegisterForm = () => {
         const token = response.data.token;
 
         localStorage.setItem("authToken", token);
-
+        localStorage.setItem("isFirstLogin", response.data.isFirstLogin);
         navigate("/events");
       })
       .catch((error) => {
