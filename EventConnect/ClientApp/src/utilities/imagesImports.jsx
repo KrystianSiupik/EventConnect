@@ -12,6 +12,11 @@ import ArrowLeft from "../assets/arrowLeft.svg";
 import Where from "../assets/where.png";
 import Eye from "../assets/eye.svg";
 import EyeClosed from "../assets/eye_closed.svg";
+import Dashboarding from "../assets/dashboarding.svg";
+import Account from "../assets/account.svg";
+import History from "../assets/history.svg";
+import ArrowBlackRight from "../assets/arrowBlackRight.svg";
+import AccountWhite from "../assets/accountWhite.svg";
 export const imagesImports = {
   HeroImage,
   Calendar,
@@ -27,4 +32,9 @@ export const imagesImports = {
   Where,
   Eye,
   EyeClosed,
+  Dashboarding,
+  Account,
+  History,
+  ArrowBlackRight,
+  AccountWhite,
 };

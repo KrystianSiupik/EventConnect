@@ -43,7 +43,7 @@ namespace EventConnect.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Addresses", (string)null);
+                    b.ToTable("Addresses");
                 });
 
             modelBuilder.Entity("Attendee", b =>
@@ -63,7 +63,7 @@ namespace EventConnect.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Attendees", (string)null);
+                    b.ToTable("Attendees");
                 });
 
             modelBuilder.Entity("Event", b =>
@@ -98,7 +98,7 @@ namespace EventConnect.Migrations
                         .HasColumnType("real")
                         .HasDefaultValue(0f);
 
-                    b.Property<DateTime>("StartDate")
+                    b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -107,7 +107,7 @@ namespace EventConnect.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Events", (string)null);
+                    b.ToTable("Events");
                 });
 
             modelBuilder.Entity("EventCategories", b =>
@@ -122,7 +122,7 @@ namespace EventConnect.Migrations
 
                     b.HasIndex("EventsId");
 
-                    b.ToTable("EventCategories", (string)null);
+                    b.ToTable("EventCategories");
                 });
 
             modelBuilder.Entity("EventConnect.Entities.Hobby", b =>
@@ -139,7 +139,7 @@ namespace EventConnect.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Hobbies", (string)null);
+                    b.ToTable("Hobbies");
                 });
 
             modelBuilder.Entity("Localization", b =>
@@ -156,7 +156,7 @@ namespace EventConnect.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Localizations", (string)null);
+                    b.ToTable("Localizations");
                 });
 
             modelBuilder.Entity("Role", b =>
@@ -173,7 +173,7 @@ namespace EventConnect.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Roles", (string)null);
+                    b.ToTable("Roles");
                 });
 
             modelBuilder.Entity("User", b =>
@@ -223,7 +223,7 @@ namespace EventConnect.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("UserHobbies", b =>
@@ -238,7 +238,7 @@ namespace EventConnect.Migrations
 
                     b.HasIndex("UsersId");
 
-                    b.ToTable("UserHobbies", (string)null);
+                    b.ToTable("UserHobbies");
                 });
 
             modelBuilder.Entity("Attendee", b =>
