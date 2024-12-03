@@ -3,7 +3,6 @@ import { imagesImports } from "../utilities/imagesImports";
 import CustomButton from "../components/CustomButton";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { GoogleLogin } from 'react-google-login';
 
 const LoginForm = () => {
     const navigate = useNavigate();
@@ -46,31 +45,6 @@ const LoginForm = () => {
             .finally(() => {
                 setIsLoading(false); // End loading
             });
-    };
-
-    // Handle Google login success
-    const handleGoogleLoginSuccess = (response) => {
-        const token = response.tokenId;
-        axios
-            .post("https://localhost:7127/api/account/google-login", { token })
-            .then((response) => {
-                const token = response.data.token;
-                localStorage.setItem("authToken", token);
-                navigate("/events");
-            })
-            .catch((error) => {
-                console.error("Google login error:", error);
-                setError(
-                    "Google login error: " +
-                    (error.response?.data?.message || "please try again later.")
-                );
-            });
-    };
-
-    // Handle Google login failure
-    const handleGoogleLoginFailure = (response) => {
-        console.error("Google login failed:", response);
-        setError("Google login failed. Please try again.");
     };
 
     const goToRegister = () => navigate("/register");
@@ -130,13 +104,9 @@ const LoginForm = () => {
                             >
                                 Login
                             </CustomButton>
-                            <GoogleLogin
-                                clientId="520261225177-jt0cotcopniqd6oc0fltj7va4hdc4qod.apps.googleusercontent.com"
-                                buttonText="Login with Google"
-                                onSuccess={handleGoogleLoginSuccess}
-                                onFailure={handleGoogleLoginFailure}
-                                cookiePolicy={'single_host_origin'}
-                            />
+                            <CustomButton outline={true} Customstyle={{ width: "150px" }}>
+                                <img src={imagesImports.Google} className="h-6" alt="" /> Google
+                            </CustomButton>
                         </div>
                     </form>
 

@@ -37,13 +37,13 @@ namespace EventConnect.Services
             _passwordHasher = passwordHasher;
             _dbContext = dbContext;
         }
+
         public async Task<GoogleJsonWebSignature.Payload> VerifyGoogleToken(string token)
         {
             var settings = new GoogleJsonWebSignature.ValidationSettings()
             {
                 Audience = new List<string>() { _authenticationSettings.GoogleClientId }
             };
-
             var payload = await GoogleJsonWebSignature.ValidateAsync(token, settings);
             return payload;
         }
@@ -52,7 +52,6 @@ namespace EventConnect.Services
             var user = await _dbContext.Users
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.Email == payload.Email);
-
             if (user == null)
             {
                 // Jeśli użytkownik nie istnieje, utwórz nowego użytkownika
@@ -64,11 +63,9 @@ namespace EventConnect.Services
                     RoleId = 1, // Domyślna rola, zmień według potrzeb
                     IsFirstLogin = true
                 };
-
                 _dbContext.Users.Add(user);
                 await _dbContext.SaveChangesAsync();
             }
-
             var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -79,14 +76,12 @@ namespace EventConnect.Services
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
             var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
-
             var token = new JwtSecurityToken(
                 _authenticationSettings.JwtIssuer,
                 _authenticationSettings.JwtIssuer,
                 claims,
                 expires: expires,
                 signingCredentials: cred);
-
             var tokenHandler = new JwtSecurityTokenHandler();
             return tokenHandler.WriteToken(token);
         }
