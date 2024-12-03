@@ -24,8 +24,8 @@ namespace EventConnect.Controllers
         [HttpPost("register")]
         public async Task<ActionResult> RegisterUser([FromBody] RegisterUserDto dto)
         {
-            var token = await _accountService.RegisterUser(dto);
-            return Ok(new { token });
+            await _accountService.RegisterUser(dto);
+            return Ok("Registration successful. Please check your email to confirm your account.");
         }
 
         [HttpPost("login")]
@@ -55,6 +55,20 @@ namespace EventConnect.Controllers
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
             var result = await _accountService.AssignHobbiesAndDescription(userId, dto.HobbyIds, dto.Description);
             return Ok(new { isFirstLogin = !result });
+        }
+
+        [HttpGet("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail(string token, string email)
+        {
+            var result = await _accountService.ConfirmEmail(token, email);
+            if (result)
+            {
+                return Ok("Email confirmed successfully.");
+            }
+            else
+            {
+                return BadRequest("Email confirmation failed.");
+            }
         }
     }
 }
