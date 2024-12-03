@@ -201,6 +201,9 @@ namespace EventConnect.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsEmailConfirmed")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsFirstLogin")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
