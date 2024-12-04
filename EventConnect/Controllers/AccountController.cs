@@ -21,6 +21,7 @@ namespace EventConnect.Controllers
             _accountService = accountService;
         }
 
+        [AllowAnonymous]
         [HttpPost("register")]
         public async Task<ActionResult> RegisterUser([FromBody] RegisterUserDto dto)
         {
@@ -28,6 +29,7 @@ namespace EventConnect.Controllers
             return Ok("Registration successful. Please check your email to confirm your account.");
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public ActionResult Login([FromBody] LoginDto dto)
         {
@@ -35,6 +37,7 @@ namespace EventConnect.Controllers
             return Ok(new { token });
         }
 
+        [AllowAnonymous]
         [HttpPost("google-login")]
         public async Task<ActionResult> GoogleLogin([FromBody] GoogleLoginDto dto)
         {
@@ -48,8 +51,8 @@ namespace EventConnect.Controllers
             return Ok(new { token });
         }
 
-        [HttpPost("assign-hobbies-and-description")]
         [Authorize]
+        [HttpPost("assign-hobbies-and-description")]
         public async Task<ActionResult> AssignHobbiesAndDescription([FromBody] AssignHobbiesAndDescriptionDto dto)
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
@@ -57,6 +60,7 @@ namespace EventConnect.Controllers
             return Ok(new { isFirstLogin = !result });
         }
 
+        [AllowAnonymous]
         [HttpGet("confirm-email")]
         public async Task<IActionResult> ConfirmEmail(string token, string email)
         {
