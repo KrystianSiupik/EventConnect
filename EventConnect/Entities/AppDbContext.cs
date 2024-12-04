@@ -47,27 +47,31 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Event>(entity =>
         {
             entity
-                .HasOne(u => u.Organizer)
-                .WithMany(h => h.OrganizedEvents)
+                .HasOne(e => e.Organizer)
+                .WithMany(o => o.OrganizedEvents)
                 .HasForeignKey(e => e.OrganizerId);
 
             entity
-                .HasMany(u => u.Attendees)
-                .WithMany(h => h.AttendedEvents)
+                .HasMany(e => e.Attendees)
+                .WithMany(a => a.AttendedEvents)
                 .UsingEntity<Dictionary<string, object>>("Attendees",
                     l => l.HasOne<User>().WithMany().HasForeignKey("AttendeeId").OnDelete(DeleteBehavior.NoAction),
                     r => r.HasOne<Event>().WithMany().HasForeignKey("EventId").OnDelete(DeleteBehavior.Cascade));
 
             entity
-                .HasMany(u => u.Categories)
-                .WithMany(h => h.Events)
+                .HasMany(e => e.Categories)
+                .WithMany(c => c.Events)
                 .UsingEntity<Dictionary<string, object>>("EventCategories",
                     l => l.HasOne<Hobby>().WithMany().HasForeignKey("HobbyId").OnDelete(DeleteBehavior.Restrict),
                     r => r.HasOne<Event>().WithMany().HasForeignKey("EventId").OnDelete(DeleteBehavior.Cascade));
 
             entity
-                .Property(u => u.PriceOfEntry)
+                .Property(e => e.PriceOfEntry)
                 .HasDefaultValue(0.00F);
+
+            entity
+                .Property(e => e.Status)
+                .HasDefaultValue(EventStatus.Pending);
         });
     }
 }
