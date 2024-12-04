@@ -70,5 +70,26 @@ namespace EventConnect.Controllers
                 return BadRequest("Email confirmation failed.");
             }
         }
+
+        [HttpPost("request-password-reset")]
+        public async Task<ActionResult> RequestPasswordReset([FromBody] string email)
+        {
+            await _accountService.GeneratePasswordResetToken(email);
+            return Ok("Password reset email sent.");
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<ActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
+        {
+            var result = await _accountService.ResetPassword(dto.Token, dto.Email, dto.NewPassword);
+            if (result)
+            {
+                return Ok("Password reset successful.");
+            }
+            else
+            {
+                return BadRequest("Password reset failed.");
+            }
+        }
     }
 }

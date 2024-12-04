@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import LoginForm from "./pages/LoginForm";
 import RegisterForm from "./pages/RegisterForm";
 import Dashboard from "./pages/Dashboard";
+import RequestPasswordResetForm from "./pages/ResetPasswordRequest";
 
 const AppRoutes = () => {
   return (
@@ -14,6 +15,7 @@ const AppRoutes = () => {
       <Route path="/login" element={<LoginForm />} />
       <Route path="/register" element={<RegisterForm />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/reset-password-request" element={<RequestPasswordResetForm />} />
     </Routes>
   );
 };

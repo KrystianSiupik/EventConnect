@@ -48,6 +48,7 @@ const LoginForm = () => {
     };
 
     const goToRegister = () => navigate("/register");
+    const goToResetPassword = () => navigate("/reset-password-request");
 
     return (
         <div className="w-full h-[100vh] bg-black flex justify-center items-center relative">
@@ -111,7 +112,7 @@ const LoginForm = () => {
                     </form>
 
                     <div className="flex flex-row gap-4 text-white justify-between">
-                        <p>I forgot my password</p>
+                        <button onClick={goToResetPassword}>I forgot my password</button>
                         <button onClick={goToRegister}>
                             Don't have an account? Register
                         </button>
