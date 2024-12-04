@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Text.Json;
 using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
+using System.Security.Claims;
 
 namespace EventConnect.Controllers
 {
@@ -20,17 +21,61 @@ namespace EventConnect.Controllers
             _eventService = eventService;
         }
 
-        [HttpGet]
-        public async Task<ActionResult<List<EventDto>>> GetEvents()
+        // .../api/events
+        // .../api/events?month={MM}&year={YYYY}
+        [HttpGet] 
+        public async Task<ActionResult<List<EventDto>>> GetEvents([FromQuery] int? month, [FromQuery] int? year)
         {
-            var eventsDto = await _eventService.GetEvents();
+            List<EventDto> EventsDto;
 
-            if (eventsDto.IsNullOrEmpty())
+            if (month.HasValue && year.HasValue)
+                { EventsDto = await _eventService.GetEvents(month.Value, year.Value); }
+            else
+                { EventsDto = await _eventService.GetEvents(); }
+
+            if (EventsDto.IsNullOrEmpty())
             {
                 return NotFound();
             }
 
-            return Ok(eventsDto);
+            return Ok(EventsDto);
+        }
+
+        // .../api/events/history
+        // .../api/events/history?uid={user_id}&role={'attendee' / 'organizer'}
+        //
+        // By default role will be set to 'attendee'
+        [HttpGet("history")]
+        public async Task<ActionResult<List<EventDto>>> GetEventHistory([FromQuery] int uid, [FromQuery] string? role)
+        {
+            var EventsDto = await _eventService.GetEventHistory(uid, role ?? "attendee");
+
+            if (EventsDto.IsNullOrEmpty())
+            {
+                return NotFound();
+            }
+
+            return Ok(EventsDto);
+        }
+
+        // .../api/events/count
+        // .../api/events/count?month={MM}&year={YYYY}
+        [HttpGet("count")]
+        public async Task<ActionResult<int>> GetEventsCount([FromQuery] int? month, [FromQuery] int? year)
+        {
+            List<EventDto> EventsDto;
+
+            if (month.HasValue && year.HasValue)
+                { EventsDto = await _eventService.GetEvents(month.Value, year.Value); }
+            else
+                { EventsDto = await _eventService.GetEvents(); }
+
+            if (EventsDto.IsNullOrEmpty())
+            {
+                return NotFound();
+            }
+
+            return Ok(EventsDto.Count);
         }
 
         [HttpGet("{id}")]
