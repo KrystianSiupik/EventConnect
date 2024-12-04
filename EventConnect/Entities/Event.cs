@@ -9,6 +9,7 @@ public class Event
     public int LocalizationId { get; set; }
     public uint MaxAttendance {  get; set; }
     public float PriceOfEntry { get; set; } = 0.00F;
+    public EventStatus Status { get; set; } = EventStatus.Pending;
     public DateTime? StartDate {  get; set; } = DateTime.Today; 
     public DateTime? EndDate { get; set; } = DateTime.Today;
 
@@ -16,4 +17,11 @@ public class Event
     public virtual ICollection<User> Attendees { get; set; } = new List<User>();
     public virtual Localization Localization { get; set; }
     public virtual ICollection<Hobby> Categories { get; set; } = new List<Hobby>();
+}
+
+public enum EventStatus
+{
+    Pending,
+    InProgress,
+    Finished
 }
