@@ -7,6 +7,8 @@ using System.Text.Json;
 using EventConnect.Models;
 using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EventConnect.Controllers
 {
@@ -21,19 +23,69 @@ namespace EventConnect.Controllers
             _eventService = eventService;
         }
 
-        [HttpGet]
-        public async Task<ActionResult<List<EventDto>>> GetEvents()
+        // .../api/events
+        // .../api/events?month={MM}&year={YYYY}
+        [Authorize]
+        [HttpGet] 
+        public async Task<ActionResult<List<EventDto>>> GetEvents([FromQuery] int? month, [FromQuery] int? year)
         {
-            var eventsDto = await _eventService.GetEvents();
+            List<EventDto> EventsDto;
 
-            if (eventsDto.IsNullOrEmpty())
+            if (month.HasValue && year.HasValue)
+                { EventsDto = await _eventService.GetEvents(month.Value, year.Value); }
+            else
+                { EventsDto = await _eventService.GetEvents(); }
+
+            if (EventsDto.IsNullOrEmpty())
             {
                 return NotFound();
             }
 
-            return Ok(eventsDto);
+            return Ok(EventsDto);
         }
 
+        // .../api/events/history
+        // .../api/events/history?uid={uid}&role={'attendee' / 'organizer'}
+        [Authorize]
+        [HttpGet("history")]
+        public async Task<ActionResult<List<EventDto>>> GetEventHistory([FromQuery] int? uid, [FromQuery] string? role)
+        {
+            uid ??= int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
+            role ??= "attendee";
+
+            var EventsDto = await _eventService.GetEventHistory(uid.Value, role);
+
+            if (EventsDto.IsNullOrEmpty())
+            {
+                return NotFound();
+            }
+
+            return Ok(EventsDto);
+        }
+
+        // .../api/events/count
+        // .../api/events/count?month={MM}&year={YYYY}
+        [Authorize]
+        [HttpGet("count")]
+        public async Task<ActionResult<int>> GetEventsCount([FromQuery] int? month, [FromQuery] int? year)
+        {
+            List<EventDto> EventsDto;
+
+            if (month.HasValue && year.HasValue)
+                { EventsDto = await _eventService.GetEvents(month.Value, year.Value); }
+            else
+                { EventsDto = await _eventService.GetEvents(); }
+
+            if (EventsDto.IsNullOrEmpty())
+            {
+                return NotFound();
+            }
+
+            return Ok(EventsDto.Count);
+        }
+
+        // .../api/events/{id}
+        [Authorize]
         [HttpGet("{id}")]
         public async Task<ActionResult<EventDto>> GetEvent([FromRoute] int id)
         {
@@ -47,8 +99,9 @@ namespace EventConnect.Controllers
             return Ok(eventDto);
         }
 
-        [Route ("create")]
-        [HttpPost]
+        // .../api/events/create
+        [Authorize]
+        [HttpPost("create")]
         public async Task<ActionResult<EventDto>> CreateEvent([FromBody] CreateEventDto dto)
         {
             // Bind and validation checks are done automatically, don't add it here
@@ -68,12 +121,14 @@ namespace EventConnect.Controllers
             }
         }
 
+        // .../api/events/update/{id}
+        [Authorize]
         [HttpPut("update/{id}")]
         public async Task<IActionResult> UpdateEvent([FromRoute] int id, [FromBody] UpdateEventDto updatedEvent)
         {
-            var EventFound = await _eventService.UpdateEvent(id, updatedEvent);
+            var EventUpdated = await _eventService.UpdateEvent(id, updatedEvent);
 
-            if (EventFound == false)
+            if (EventUpdated == false)
             {
                 return NotFound(); // Not updated
             }
@@ -81,12 +136,14 @@ namespace EventConnect.Controllers
             return NoContent(); // Updated
         }
 
+        // .../api/events/{id}
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteEvent([FromRoute] int id)
         {
-            var EventFound = await _eventService.DeleteEvent(id);
+            var EventDeleted = await _eventService.DeleteEvent(id);
             
-            if (EventFound == false)
+            if (EventDeleted == false)
             {
                 return NotFound(); // Not deleted
             }

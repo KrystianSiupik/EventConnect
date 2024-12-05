@@ -5,7 +5,7 @@ public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
-        
+
     }
 
     public DbSet<User> Users { get; set; }
@@ -14,49 +14,64 @@ public class AppDbContext : DbContext
     public DbSet<Hobby> Hobbies { get; set; }
     public DbSet<Event> Events { get; set; }
     public DbSet<Localization> Localizations { get; set; }
-    public DbSet<Attendee> Attendees { get; set; }
-
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // USER
+        // Apply a default delete behavior for foreign keys
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            foreach (var foreignKey in entityType.GetForeignKeys())
+            {
+                foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+            }
+        }
 
-        modelBuilder.Entity<User>()
-            .HasMany(u => u.Hobbies)
-            .WithMany(h => h.Users)
-            .UsingEntity("UserHobbies");
+        // USER (USERHOBBIES)
+        modelBuilder.Entity<User>(entity =>
+        {
 
-        modelBuilder.Entity<User>()
-            .Property(u => u.IsFirstLogin)
-            .HasDefaultValue(true);
+            entity
+                .HasMany(u => u.Hobbies)
+                .WithMany(h => h.Users)
+                .UsingEntity<Dictionary<string, object>>("UserHobbies",
+                    l => l.HasOne<Hobby>().WithMany().HasForeignKey("HobbyId").OnDelete(DeleteBehavior.Cascade),
+                    r => r.HasOne<User>().WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Cascade));
 
-        // EVENT
+            entity
+                .Property(u => u.IsFirstLogin)
+                .HasDefaultValue(true);
 
-        modelBuilder.Entity<Event>()
-            .HasOne(u => u.Organizer)
-            .WithMany(h => h.OrganizedEvents)
-            .HasForeignKey(e => e.OrganizerId);
+        });
 
-        modelBuilder.Entity<Event>()
-            .HasMany(u => u.Attendees)
-            .WithMany(h => h.AttendedEvents)
-            .UsingEntity<Attendee>(
-                l => l.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction),
-                r => r.HasOne<Event>().WithMany().HasForeignKey(e => e.EventId).OnDelete(DeleteBehavior.NoAction));
+        // EVENT (ATTENDEES, EVENTCATEGORIES)
+        modelBuilder.Entity<Event>(entity =>
+        {
+            entity
+                .HasOne(e => e.Organizer)
+                .WithMany(o => o.OrganizedEvents)
+                .HasForeignKey(e => e.OrganizerId);
 
-        modelBuilder.Entity<Event>()
-            .HasMany(u => u.Categories)
-            .WithMany(h => h.Events)
-            .UsingEntity("EventCategories");
+            entity
+                .HasMany(e => e.Attendees)
+                .WithMany(a => a.AttendedEvents)
+                .UsingEntity<Dictionary<string, object>>("Attendees",
+                    l => l.HasOne<User>().WithMany().HasForeignKey("AttendeeId").OnDelete(DeleteBehavior.NoAction),
+                    r => r.HasOne<Event>().WithMany().HasForeignKey("EventId").OnDelete(DeleteBehavior.Cascade));
 
-        modelBuilder.Entity<Event>()
-            .Property(u => u.PriceOfEntry)
-            .HasDefaultValue(0.00F);
+            entity
+                .HasMany(e => e.Categories)
+                .WithMany(c => c.Events)
+                .UsingEntity<Dictionary<string, object>>("EventCategories",
+                    l => l.HasOne<Hobby>().WithMany().HasForeignKey("HobbyId").OnDelete(DeleteBehavior.Restrict),
+                    r => r.HasOne<Event>().WithMany().HasForeignKey("EventId").OnDelete(DeleteBehavior.Cascade));
 
-        // ATTENDEE
+            entity
+                .Property(e => e.PriceOfEntry)
+                .HasDefaultValue(0.00F);
 
-        modelBuilder.Entity<Attendee>()
-            .Property(u => u.CreationDate)
-            .HasDefaultValueSql("getdate()");
+            entity
+                .Property(e => e.Status)
+                .HasDefaultValue(EventStatus.Pending);
+        });
     }
 }

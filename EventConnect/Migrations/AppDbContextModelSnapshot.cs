@@ -46,22 +46,17 @@ namespace EventConnect.Migrations
                     b.ToTable("Addresses");
                 });
 
-            modelBuilder.Entity("Attendee", b =>
+            modelBuilder.Entity("Attendees", b =>
                 {
+                    b.Property<int>("AttendeeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("EventId")
                         .HasColumnType("int");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.HasKey("AttendeeId", "EventId");
 
-                    b.Property<DateTime>("CreationDate")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("getdate()");
-
-                    b.HasKey("EventId", "UserId");
-
-                    b.HasIndex("UserId");
+                    b.HasIndex("EventId");
 
                     b.ToTable("Attendees");
                 });
@@ -101,6 +96,11 @@ namespace EventConnect.Migrations
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.HasKey("Id");
 
                     b.HasIndex("LocalizationId");
@@ -112,15 +112,15 @@ namespace EventConnect.Migrations
 
             modelBuilder.Entity("EventCategories", b =>
                 {
-                    b.Property<int>("CategoriesId")
+                    b.Property<int>("EventId")
                         .HasColumnType("int");
 
-                    b.Property<int>("EventsId")
+                    b.Property<int>("HobbyId")
                         .HasColumnType("int");
 
-                    b.HasKey("CategoriesId", "EventsId");
+                    b.HasKey("EventId", "HobbyId");
 
-                    b.HasIndex("EventsId");
+                    b.HasIndex("HobbyId");
 
                     b.ToTable("EventCategories");
                 });
@@ -233,31 +233,31 @@ namespace EventConnect.Migrations
 
             modelBuilder.Entity("UserHobbies", b =>
                 {
-                    b.Property<int>("HobbiesId")
+                    b.Property<int>("HobbyId")
                         .HasColumnType("int");
 
-                    b.Property<int>("UsersId")
+                    b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.HasKey("HobbiesId", "UsersId");
+                    b.HasKey("HobbyId", "UserId");
 
-                    b.HasIndex("UsersId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("UserHobbies");
                 });
 
-            modelBuilder.Entity("Attendee", b =>
+            modelBuilder.Entity("Attendees", b =>
                 {
-                    b.HasOne("Event", null)
+                    b.HasOne("User", null)
                         .WithMany()
-                        .HasForeignKey("EventId")
+                        .HasForeignKey("AttendeeId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("User", null)
+                    b.HasOne("Event", null)
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -266,7 +266,7 @@ namespace EventConnect.Migrations
                     b.HasOne("Localization", "Localization")
                         .WithMany("Events")
                         .HasForeignKey("LocalizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("User", "Organizer")
@@ -282,16 +282,16 @@ namespace EventConnect.Migrations
 
             modelBuilder.Entity("EventCategories", b =>
                 {
-                    b.HasOne("EventConnect.Entities.Hobby", null)
+                    b.HasOne("Event", null)
                         .WithMany()
-                        .HasForeignKey("CategoriesId")
+                        .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Event", null)
+                    b.HasOne("EventConnect.Entities.Hobby", null)
                         .WithMany()
-                        .HasForeignKey("EventsId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("HobbyId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -299,12 +299,13 @@ namespace EventConnect.Migrations
                 {
                     b.HasOne("Address", "Address")
                         .WithMany()
-                        .HasForeignKey("AddressId");
+                        .HasForeignKey("AddressId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Role", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Address");
@@ -316,13 +317,13 @@ namespace EventConnect.Migrations
                 {
                     b.HasOne("EventConnect.Entities.Hobby", null)
                         .WithMany()
-                        .HasForeignKey("HobbiesId")
+                        .HasForeignKey("HobbyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("User", null)
                         .WithMany()
-                        .HasForeignKey("UsersId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

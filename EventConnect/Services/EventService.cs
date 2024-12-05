@@ -12,11 +12,44 @@ using EventConnect.Entities;
 using EventConnect.Models;
 using Microsoft.AspNetCore.Authorization;
 
+namespace EventConnect.Projections
+{
+    public static class EventProjection
+    {
+        public static EventDto MapToEventDto(Event e)
+        {
+            return new EventDto
+            {
+                Id = e.Id,
+                Name = e.Name,
+                Description = e.Description,
+                OrganizerId = e.OrganizerId,
+                Organizer = new Event_OrganizerDto
+                {
+                    FirstName = e.Organizer.FirstName,
+                    LastName = e.Organizer.LastName,
+                    Email = e.Organizer.Email
+                },
+                LocalizationId = e.LocalizationId,
+                Localization = e.Localization.Coordinates,
+                MaxAttendance = e.MaxAttendance,
+                PriceOfEntry = e.PriceOfEntry,
+                StartDate = e.StartDate,
+                EndDate = e.EndDate,
+                Attendees = e.Attendees.Select(a => a.Id).ToList(),
+                Categories = e.Categories.Select(a => a.Name).ToList()
+            };
+        }   
+    }
+}
+
 namespace EventConnect.Services
 {
     public interface IEventService
     {
         public Task<List<EventDto>> GetEvents();
+        public Task<List<EventDto>> GetEvents(int month, int year);
+        public Task<List<EventDto>> GetEventHistory(int id, string? role = "attendee");
         public Task<EventDto> GetEvent(int id);
         public Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter);
         public Task<EventDto> CreateEvent(CreateEventDto newEventDto);
@@ -36,6 +69,7 @@ namespace EventConnect.Services
         public async Task<List<EventDto>> GetEvents()
         {
             var eventsDto = await _dbContext.Events
+                .Include(e => e.Organizer)
                 .Include(e => e.Attendees)
                 .Include(e => e.Localization)
                 .Include(e => e.Categories)
@@ -44,13 +78,15 @@ namespace EventConnect.Services
                     Id = e.Id,
                     Name = e.Name,
                     Description = e.Description,
+                    OrganizerId = e.OrganizerId,
                     Organizer = new Event_OrganizerDto
                     {
                         FirstName = e.Organizer.FirstName,
                         LastName = e.Organizer.LastName,
                         Email = e.Organizer.Email
                     },
-                    Localization = e.Localization,
+                    LocalizationId = e.LocalizationId,
+                    Localization = e.Localization.Coordinates,
                     MaxAttendance = e.MaxAttendance,
                     PriceOfEntry = e.PriceOfEntry,
                     StartDate = e.StartDate,
@@ -76,13 +112,15 @@ namespace EventConnect.Services
                     Id = e.Id,
                     Name = e.Name,
                     Description = e.Description,
+                    OrganizerId = e.OrganizerId,
                     Organizer = new Event_OrganizerDto
                     {
                         FirstName = e.Organizer.FirstName,
                         LastName = e.Organizer.LastName,
                         Email = e.Organizer.Email
                     },
-                    Localization = e.Localization,
+                    LocalizationId = e.LocalizationId,
+                    Localization = e.Localization.Coordinates,
                     MaxAttendance = e.MaxAttendance,
                     PriceOfEntry = e.PriceOfEntry,
                     StartDate = e.StartDate,

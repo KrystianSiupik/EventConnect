@@ -11,6 +11,7 @@ using EventConnect;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using EventConnect.Middleware;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,13 @@ builder.Services.AddAuthentication(option =>
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(authenticationSettings.JwtKey)),
     };
 });
+
+builder.Services.AddAuthorization(option =>
+{
+    option.AddPolicy("IsAdmin", policy => policy.RequireClaim(ClaimTypes.Role, "Admin"));
+    option.AddPolicy("IsUser", policy => policy.RequireClaim(ClaimTypes.Role, "User"));
+});
+
 
 // Configure CORS
 builder.Services.AddCors(options =>
