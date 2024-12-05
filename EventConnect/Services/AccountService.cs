@@ -28,7 +28,7 @@ namespace EventConnect.Services
         public Task<string> GenerateJwtForGoogleUser(GoogleJsonWebSignature.Payload payload);
         public Task<bool> ConfirmEmail(string token, string email);
         public Task<string> GeneratePasswordResetToken(string email);
-        public Task<bool> ResetPassword(string token, string email, string newPassword);
+        public Task<bool> ResetPassword(string token, string email, string newPassword, string confirmPassword);
     }
 
     public class AccountService : IAccountService
@@ -326,12 +326,18 @@ namespace EventConnect.Services
 
         private async Task SendPasswordResetEmail(User user, string token)
         {
-            var resetLink = $"https://localhost:7127/reset-password?token={token}&email={user.Email}";
+            var resetLink = $"https://localhost:44475/reset-password?token={token}&email={user.Email}";
             await _emailService.SendEmailAsync(user.Email, "Reset your password", $"Please reset your password by clicking this link: <a href=\"{resetLink}\">Reset Password</a>");
         }
 
-        public async Task<bool> ResetPassword(string token, string email, string newPassword)
+        public async Task<bool> ResetPassword(string token, string email, string newPassword, string confirmPassword)
         {
+            if (newPassword != confirmPassword)
+            {
+                Console.WriteLine("Passwords do not match.");
+                return false;
+            }
+
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_authenticationSettings.JwtKey);
 
@@ -372,5 +378,6 @@ namespace EventConnect.Services
                 return false;
             }
         }
+
     }
 }

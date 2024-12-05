@@ -72,16 +72,16 @@ namespace EventConnect.Controllers
         }
 
         [HttpPost("request-password-reset")]
-        public async Task<ActionResult> RequestPasswordReset([FromBody] string email)
+        public async Task<ActionResult> RequestPasswordReset([FromBody] RequestPasswordResetDto dto)
         {
-            await _accountService.GeneratePasswordResetToken(email);
+            await _accountService.GeneratePasswordResetToken(dto.Email);
             return Ok("Password reset email sent.");
         }
 
         [HttpPost("reset-password")]
         public async Task<ActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
         {
-            var result = await _accountService.ResetPassword(dto.Token, dto.Email, dto.NewPassword);
+            var result = await _accountService.ResetPassword(dto.Token, dto.Email, dto.NewPassword, dto.ConfirmPassword);
             if (result)
             {
                 return Ok("Password reset successful.");
