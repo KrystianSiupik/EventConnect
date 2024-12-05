@@ -9,6 +9,8 @@ using EventConnect.Services;
 using EventConnect.Exceptions;
 using System.ComponentModel.DataAnnotations;
 using EventConnect.Entities;
+using EventConnect.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EventConnect.Services
 {
@@ -16,6 +18,7 @@ namespace EventConnect.Services
     {
         public Task<List<EventDto>> GetEvents();
         public Task<EventDto> GetEvent(int id);
+        public Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter);
         public Task<EventDto> CreateEvent(CreateEventDto newEventDto);
         public Task<bool> UpdateEvent(int id, UpdateEventDto updatedEvent);
         public Task<bool> DeleteEvent(int id);
@@ -41,15 +44,13 @@ namespace EventConnect.Services
                     Id = e.Id,
                     Name = e.Name,
                     Description = e.Description,
-                    OrganizerId = e.OrganizerId,
                     Organizer = new Event_OrganizerDto
                     {
                         FirstName = e.Organizer.FirstName,
                         LastName = e.Organizer.LastName,
                         Email = e.Organizer.Email
                     },
-                    LocalizationId = e.LocalizationId,
-                    Localization = e.Localization.Coordinates,
+                    Localization = e.Localization,
                     MaxAttendance = e.MaxAttendance,
                     PriceOfEntry = e.PriceOfEntry,
                     StartDate = e.StartDate,
@@ -61,7 +62,7 @@ namespace EventConnect.Services
 
             return eventsDto;
         }
-
+        
         public async Task<EventDto> GetEvent(int id)
         {
             var eventDto = await _dbContext.Events
@@ -75,15 +76,13 @@ namespace EventConnect.Services
                     Id = e.Id,
                     Name = e.Name,
                     Description = e.Description,
-                    OrganizerId = e.OrganizerId,
                     Organizer = new Event_OrganizerDto
                     {
                         FirstName = e.Organizer.FirstName,
                         LastName = e.Organizer.LastName,
                         Email = e.Organizer.Email
                     },
-                    LocalizationId = e.LocalizationId,
-                    Localization = e.Localization.Coordinates,
+                    Localization = e.Localization,
                     MaxAttendance = e.MaxAttendance,
                     PriceOfEntry = e.PriceOfEntry,
                     StartDate = e.StartDate,
@@ -167,5 +166,58 @@ namespace EventConnect.Services
             await _dbContext.SaveChangesAsync();
             return true;
         }
+
+        public async Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter)
+        {
+            var query = _dbContext.Events
+                .Include(e => e.Attendees)
+                .Include(e => e.Localization)
+                .Include(e => e.Categories)
+                .AsQueryable();
+   
+            if (!string.IsNullOrEmpty(filter.SearchPhrase))
+            {
+                query = query.Where(e => e.Name.ToLower().Contains(filter.SearchPhrase.ToLower()) ||
+                                        e.Description.ToLower().Contains(filter.SearchPhrase.ToLower()));
+            }
+            
+            if (filter.Categories != null && filter.Categories.Any())
+            {
+                query = query.Where(e => e.Categories.Any(c => filter.Categories.Contains(c.Name)));
+            }
+            
+            if (filter.StartDate.HasValue)
+            {
+                query = query.Where(e => e.StartDate >= filter.StartDate.Value);
+            }
+            if (filter.EndDate.HasValue)
+            {
+                query = query.Where(e => e.EndDate <= filter.EndDate.Value);
+            }
+
+            // Mapowanie do DTO
+            return await query
+                .Select(e => new EventDto
+                {
+                    Id = e.Id,
+                    Name = e.Name,
+                    Description = e.Description,
+                    Organizer = new Event_OrganizerDto
+                    {
+                        FirstName = e.Organizer.FirstName,
+                        LastName = e.Organizer.LastName,
+                        Email = e.Organizer.Email
+                    },
+                    Localization = e.Localization,
+                    MaxAttendance = e.MaxAttendance,
+                    PriceOfEntry = e.PriceOfEntry,
+                    StartDate = e.StartDate,
+                    EndDate = e.EndDate,
+                    Attendees = e.Attendees.Select(a => a.Id).ToList(),
+                    Categories = e.Categories.Select(a => a.Name).ToList()
+                })
+                .ToListAsync();
+        }
+
     }
 }

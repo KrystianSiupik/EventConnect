@@ -151,34 +151,6 @@ namespace EventConnect.Services
 
             // Wysyłanie e-maila z linkiem weryfikacyjnym
             await SendVerificationEmail(newUser);
-        
-
-            //newUser.Role = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Id == newUser.RoleId);
-            //if (newUser.Role == null)
-            //{
-            //    throw new InvalidOperationException("Role not found for the new user.");
-            //}
-            //// Generowanie tokena JWT dla nowo utworzonego użytkownika
-            //var claims = new List<Claim>
-            //{
-            //    new Claim(ClaimTypes.NameIdentifier, newUser.Id.ToString()),
-            //    new Claim(ClaimTypes.Name, $"{newUser.FirstName} {newUser.LastName}"),
-            //    new Claim(ClaimTypes.Role, $"{newUser.Role.Name}")
-            //};
-
-            //var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
-            //var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-            //var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
-
-            //var token = new JwtSecurityToken(
-            //    _authenticationSettings.JwtIssuer,
-            //    _authenticationSettings.JwtIssuer,
-            //    claims,
-            //    expires: expires,
-            //    signingCredentials: cred);
-
-            //var tokenHandler = new JwtSecurityTokenHandler();
-            //return tokenHandler.WriteToken(token); // Zwracamy token JWT
         }
         private async Task SendVerificationEmail(User user)
         {

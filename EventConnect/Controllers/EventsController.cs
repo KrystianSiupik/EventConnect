@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Text.Json;
+using EventConnect.Models;
 using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
 
@@ -92,5 +93,13 @@ namespace EventConnect.Controllers
 
             return NoContent(); // Deleted
         }
+
+        /*[HttpGet]
+        public async Task<IActionResult> GetEvents([FromQuery] EventFilterDto filter)
+        {
+            var events = await _eventService.GetFilteredEvents(filter);
+            return Ok(events);
+        }*/
+
     }
 }
