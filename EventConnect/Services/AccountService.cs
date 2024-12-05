@@ -27,6 +27,8 @@ namespace EventConnect.Services
         public Task<GoogleJsonWebSignature.Payload> VerifyGoogleToken(string token);
         public Task<string> GenerateJwtForGoogleUser(GoogleJsonWebSignature.Payload payload);
         public Task<bool> ConfirmEmail(string token, string email);
+        public Task<string> GeneratePasswordResetToken(string email);
+        public Task<bool> ResetPassword(string token, string email, string newPassword, string confirmPassword);
     }
 
     public class AccountService : IAccountService
@@ -291,6 +293,91 @@ namespace EventConnect.Services
             }
         }
 
+        public async Task<string> GeneratePasswordResetToken(string email)
+        {
+            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (user == null)
+            {
+                throw new NotFoundException("User not found");
+            }
+
+            var token = GeneratePasswordResetToken(user);
+            await SendPasswordResetEmail(user, token);
+            return token;
+        }
+
+        private string GeneratePasswordResetToken(User user)
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var key = Encoding.ASCII.GetBytes(_authenticationSettings.JwtKey);
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new Claim[]
+                {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Email, user.Email)
+                }),
+                Expires = DateTime.UtcNow.AddHours(1),
+                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+            };
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
+        }
+
+        private async Task SendPasswordResetEmail(User user, string token)
+        {
+            var resetLink = $"https://localhost:44475/reset-password?token={token}&email={user.Email}";
+            await _emailService.SendEmailAsync(user.Email, "Reset your password", $"Please reset your password by clicking this link: <a href=\"{resetLink}\">Reset Password</a>");
+        }
+
+        public async Task<bool> ResetPassword(string token, string email, string newPassword, string confirmPassword)
+        {
+            if (newPassword != confirmPassword)
+            {
+                Console.WriteLine("Passwords do not match.");
+                return false;
+            }
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var key = Encoding.ASCII.GetBytes(_authenticationSettings.JwtKey);
+
+            var validationParameters = new TokenValidationParameters
+            {
+                IssuerSigningKey = new SymmetricSecurityKey(key),
+                ValidateAudience = false,
+                ValidateIssuer = false,
+                ClockSkew = TimeSpan.Zero
+            };
+
+            try
+            {
+                var principal = tokenHandler.ValidateToken(token, validationParameters, out SecurityToken validatedToken);
+                var userIdClaim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out var userId))
+                {
+                    Console.WriteLine("Invalid user ID in token.");
+                    return false;
+                }
+
+                var user = await _dbContext.Users.FindAsync(userId);
+                if (user == null || user.Email != email)
+                {
+                    Console.WriteLine("User not found or email mismatch.");
+                    return false;
+                }
+
+                user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
+                await _dbContext.SaveChangesAsync();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in ResetPassword: {ex.Message}");
+                return false;
+            }
+        }
 
     }
 }

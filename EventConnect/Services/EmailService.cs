@@ -8,6 +8,7 @@ namespace EventConnect.Services
     public interface IEmailService
     {
         Task SendEmailAsync(string to, string subject, string body);
+        Task SendPasswordResetEmailAsync(string to, string token);
     }
     public class EmailService : IEmailService
     {
@@ -37,6 +38,14 @@ namespace EventConnect.Services
             mailMessage.To.Add(to);
 
             await _smtpClient.SendMailAsync(mailMessage);
+        }
+        public async Task SendPasswordResetEmailAsync(string to, string token)
+        {
+            var resetLink = $"https://localhost:7127/reset-password?token={token}&email={to}";
+            var subject = "Reset your password";
+            var body = $"Please reset your password by clicking this link: <a href=\"{resetLink}\">Reset Password</a>";
+
+            await SendEmailAsync(to, subject, body);
         }
     }
 }
