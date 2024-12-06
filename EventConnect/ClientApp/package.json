@@ -7,7 +7,7 @@
     "@dnd-kit/sortable": "^9.0.0",
     "axios": "^1.7.7",
     "bootstrap": "^5.2.3",
-    "chart.js": "^4.4.6",
+    "chart.js": "^4.4.7",
     "formik": "^2.4.6",
     "gsap": "^3.12.5",
     "http-proxy-middleware": "^2.0.6",
