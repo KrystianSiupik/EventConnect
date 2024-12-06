@@ -7,12 +7,13 @@ public class EventDto
     public string Name { get; set; }
     public string? Description { get; set; }
     public uint MaxAttendance { get; set; }
-    public float PriceOfEntry { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
+    public float Latitude { get; set; }
+	public float Longitude { get; set; }
 
     public Event_OrganizerDto Organizer { get; set; }
-    public Localization Localization { get; set; }
+    
     public virtual ICollection<int>? Attendees { get; set; } = new List<int>();
     public virtual ICollection<string>? Categories { get; set; } = new List<string>();
 

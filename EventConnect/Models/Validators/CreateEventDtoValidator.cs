@@ -29,25 +29,6 @@ namespace EventConnect.Models.Validators
                         }
                     }
                 });
-
-            RuleFor(x => x.OrganizerId)
-                .Custom((value, context) =>
-                {
-                    var Organizer = dbContext.Users.Find(value);
-                    if (Organizer == null)
-                    {
-                        context.AddFailure("Organizer", "User does not exist");
-                    }
-                });
-
-            RuleFor(x => x.LocalizationId)
-                .Custom((value, context) => 
-                {
-                    var localization = dbContext.Localizations.Find(value);
-                    if (localization == null) {
-                        context.AddFailure("Localization", "Localization does not exist");
-                    }
-                });
         }
     }
 }

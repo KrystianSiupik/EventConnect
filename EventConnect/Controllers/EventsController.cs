@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using System.Text.Json;
 using EventConnect.Models;
@@ -9,9 +10,11 @@ using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EventConnect.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class EventsController : ControllerBase
@@ -104,8 +107,6 @@ namespace EventConnect.Controllers
         [HttpPost("create")]
         public async Task<ActionResult<EventDto>> CreateEvent([FromBody] CreateEventDto dto)
         {
-            // Bind and validation checks are done automatically, don't add it here
-            // To change or check validation, see CreateEventDtoValidator.cs in Models/Validators
 
             try
             {

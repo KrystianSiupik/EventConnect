@@ -13,7 +13,6 @@ public class AppDbContext : DbContext
     public DbSet<Address> Addresses { get; set; }
     public DbSet<Hobby> Hobbies { get; set; }
     public DbSet<Event> Events { get; set; }
-    public DbSet<Localization> Localizations { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -65,9 +64,6 @@ public class AppDbContext : DbContext
                     l => l.HasOne<Hobby>().WithMany().HasForeignKey("HobbyId").OnDelete(DeleteBehavior.Restrict),
                     r => r.HasOne<Event>().WithMany().HasForeignKey("EventId").OnDelete(DeleteBehavior.Cascade));
 
-            entity
-                .Property(e => e.PriceOfEntry)
-                .HasDefaultValue(0.00F);
 
             entity
                 .Property(e => e.Status)

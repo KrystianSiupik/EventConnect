@@ -6,16 +6,15 @@ public class Event
     public string Name { get; set; }
     public string? Description { get; set; }
     public int OrganizerId { get; set; }
-    public int LocalizationId { get; set; }
     public uint MaxAttendance {  get; set; }
-    public float PriceOfEntry { get; set; } = 0.00F;
     public EventStatus Status { get; set; } = EventStatus.Pending;
     public DateTime? StartDate {  get; set; } = DateTime.Today; 
     public DateTime? EndDate { get; set; } = DateTime.Today;
+    public float Latitude { get; set; }
+    public float Longitude { get; set; }
 
     public virtual User Organizer { get; set; }
     public virtual ICollection<User> Attendees { get; set; } = new List<User>();
-    public virtual Localization Localization { get; set; }
     public virtual ICollection<Hobby> Categories { get; set; } = new List<Hobby>();
 }
 
