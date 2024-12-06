@@ -43,13 +43,15 @@ namespace EventConnect.Projections
     }
 }
 
+
+
 namespace EventConnect.Services
 {
     public interface IEventService
     {
         public Task<List<EventDto>> GetEvents();
-		public Task<List<EventDto>> GetEvents(int month, int year);
-		public Task<List<EventDto>> GetEventHistory(int id, string? role = "attendee");
+        public Task<List<EventDto>> GetEvents(int month, int year);
+        public Task<List<EventDto>> GetEventHistory(int id, string? role = "attendee");
         public Task<EventDto> GetEvent(int id);
         public Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter);
         public Task<EventDto> CreateEvent(CreateEventDto newEventDto);
@@ -76,29 +78,12 @@ namespace EventConnect.Services
                 .Include(e => e.Organizer)
                 .Include(e => e.Attendees)
                 .Include(e => e.Categories)
-                .Select(e => new EventDto
-                {
-                    Id = e.Id,
-                    Name = e.Name,
-                    Description = e.Description,
-                    Organizer = new Event_OrganizerDto
-                    {
-                        FirstName = e.Organizer.FirstName,
-                        LastName = e.Organizer.LastName,
-                        Email = e.Organizer.Email
-                    },
-                    MaxAttendance = e.MaxAttendance,
-                    Latitude = e.Latitude,
-                    Longitude = e.Longitude,
-                    StartDate = e.StartDate,
-                    EndDate = e.EndDate,
-                    Attendees = e.Attendees.Select(a => a.Id).ToList(),
-                    Categories = e.Categories.Select(a => a.Name).ToList()
-                })
+                .Select(e => Projections.EventProjection.MapToEventDto(e))
                 .ToListAsync();
 
             return eventsDto;
         }
+
 
         public async Task<List<EventDto>> GetEvents(int month, int year)
         {
@@ -147,6 +132,7 @@ namespace EventConnect.Services
 			return eventsDto;
 		}
 
+
         public async Task<EventDto> GetEvent(int id)
         {
             var eventDto = await _dbContext.Events
@@ -154,23 +140,7 @@ namespace EventConnect.Services
                 .Include(e => e.Organizer)
                 .Include(e => e.Attendees)
                 .Include(e => e.Categories)
-                .Select(e => new EventDto
-                {
-                    Id = e.Id,
-                    Name = e.Name,
-                    Description = e.Description,
-                    Organizer = new Event_OrganizerDto
-                    {
-                        FirstName = e.Organizer.FirstName,
-                        LastName = e.Organizer.LastName,
-                        Email = e.Organizer.Email
-                    },
-                    MaxAttendance = e.MaxAttendance,
-                    StartDate = e.StartDate,
-                    EndDate = e.EndDate,
-                    Attendees = e.Attendees.Select(a => a.Id).ToList(),
-                    Categories = e.Categories.Select(a => a.Name).ToList()
-                })
+                .Select(e => Projections.EventProjection.MapToEventDto(e))
                 .FirstOrDefaultAsync();
 
             return eventDto;

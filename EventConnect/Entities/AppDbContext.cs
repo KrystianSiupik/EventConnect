@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<Hobby> Hobbies { get; set; }
     public DbSet<Event> Events { get; set; }
 
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Apply a default delete behavior for foreign keys

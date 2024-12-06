@@ -10,7 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authorization;
+
 
 namespace EventConnect.Controllers
 {
