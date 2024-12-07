@@ -10,8 +10,10 @@ using EventConnect.Models.Validators;
 using EventConnect;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using EventConnect.Controllers.Authorization;
 using EventConnect.Middleware;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,7 +57,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IAuthorizationHandler, ResourceOperationRequirementHandler>();
+
+//dodałem to bo nie pozwalało mi na dodanie nowego eventu
+builder.Services.AddControllersWithViews().AddJsonOptions(options =>
+{
+	options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.Preserve;
+	options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+});
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -68,6 +77,8 @@ builder.Services.AddScoped<IValidator<RegisterUserDto>, RegisterUserDtoValidator
 builder.Services.AddScoped<IValidator<CreateEventDto>, CreateEventDtoValidator>();
 builder.Services.AddScoped<ErrorHandlingMiddleware>();
 builder.Services.AddTransient<IEmailService, EmailService>();
+builder.Services.AddScoped<IUserContextService, UserContextService>();
+builder.Services.AddHttpContextAccessor();
 
 // Dodaj rejestrację IUserService
 builder.Services.AddScoped<IUserService, UserService>();
