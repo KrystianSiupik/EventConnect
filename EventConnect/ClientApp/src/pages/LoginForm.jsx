@@ -13,7 +13,18 @@ const LoginForm = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    // Handle input change
+    // Ustawienie tokena w axios po zalogowaniu
+    const setAuthToken = (token) => {
+        if (token) {
+            // Ustaw token w nagłówkach axios
+            axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+        } else {
+            // Usuń token, jeśli go nie ma
+            delete axios.defaults.headers.common["Authorization"];
+        }
+    };
+
+    // Obsługa zmiany w polach formularza
     const handleChange = (e) => {
         setData({
             ...data,
@@ -21,19 +32,21 @@ const LoginForm = () => {
         });
     };
 
-    // Handle form submit
+    // Obsługa wysłania formularza logowania
     const handleSubmit = (e) => {
-        e.preventDefault(); // Prevents page refresh on form submit
-        setIsLoading(true); // Start loading
-        setError(null); // Clear any previous error
+        e.preventDefault();
+        setIsLoading(true); // Rozpocznij ładowanie
+        setError(null); // Wyczyść wcześniejsze błędy
 
-        // Make POST request to login the user
+        // Wykonaj POST na endpoint logowania
         axios
-            .post("https://localhost:7127/api/account/login", data) // Change to login endpoint
+            .post("https://localhost:7127/api/account/login", data)
             .then((response) => {
                 const token = response.data.token;
-                localStorage.setItem("authToken", token);
-                navigate("/events");
+                console.log(token)
+                localStorage.setItem("authToken", token); // Zapisz token w localStorage
+                setAuthToken(token); // Ustaw token w axios
+                navigate("/events"); // Przekierowanie do strony wydarzeń
             })
             .catch((error) => {
                 console.error("Login error:", error);
@@ -43,7 +56,7 @@ const LoginForm = () => {
                 );
             })
             .finally(() => {
-                setIsLoading(false); // End loading
+                setIsLoading(false); // Zakończ ładowanie
             });
     };
 

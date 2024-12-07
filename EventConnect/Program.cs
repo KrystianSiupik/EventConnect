@@ -69,6 +69,8 @@ builder.Services.AddScoped<IValidator<CreateEventDto>, CreateEventDtoValidator>(
 builder.Services.AddScoped<ErrorHandlingMiddleware>();
 builder.Services.AddTransient<IEmailService, EmailService>();
 
+// Dodaj rejestrację IUserService
+builder.Services.AddScoped<IUserService, UserService>();
 
 // Dodaj konfigurację z pliku appsettings.json
 builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
