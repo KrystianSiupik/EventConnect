@@ -5,7 +5,6 @@ public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
-
     }
 
     public DbSet<User> Users { get; set; }
@@ -14,6 +13,10 @@ public class AppDbContext : DbContext
     public DbSet<Hobby> Hobbies { get; set; }
     public DbSet<Event> Events { get; set; }
     public DbSet<Localization> Localizations { get; set; }
+
+    // Nowe DbSet'y dla grup
+    public DbSet<Group> Groups { get; set; }
+    public DbSet<UserGroup> UserGroups { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,10 +29,10 @@ public class AppDbContext : DbContext
             }
         }
 
+        // Istniejące konfiguracje
         // USER (USERHOBBIES)
         modelBuilder.Entity<User>(entity =>
         {
-
             entity
                 .HasMany(u => u.Hobbies)
                 .WithMany(h => h.Users)
@@ -40,7 +43,6 @@ public class AppDbContext : DbContext
             entity
                 .Property(u => u.IsFirstLogin)
                 .HasDefaultValue(true);
-
         });
 
         // EVENT (ATTENDEES, EVENTCATEGORIES)
@@ -73,5 +75,19 @@ public class AppDbContext : DbContext
                 .Property(e => e.Status)
                 .HasDefaultValue(EventStatus.Pending);
         });
+
+        // Definicja klucza złożonego w tabeli UserGroup
+        modelBuilder.Entity<UserGroup>()
+            .HasKey(ug => new { ug.UserId, ug.GroupId });
+
+        modelBuilder.Entity<UserGroup>()
+            .HasOne(ug => ug.User)
+            .WithMany(u => u.UserGroups)
+            .HasForeignKey(ug => ug.UserId);
+
+        modelBuilder.Entity<UserGroup>()
+            .HasOne(ug => ug.Group)
+            .WithMany(g => g.UserGroups)
+            .HasForeignKey(ug => ug.GroupId);
     }
 }

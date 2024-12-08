@@ -17,5 +17,7 @@ public class User
     public virtual ICollection<Hobby> Hobbies { get; set; } = new List<Hobby>();
     public virtual ICollection<Event> OrganizedEvents { get; set; } = new List<Event>();
     public virtual ICollection<Event> AttendedEvents { get; set; } = new List<Event>();
+
+    public ICollection<UserGroup> UserGroups { get; set; }
     public bool IsEmailConfirmed { get; set; } = false;
 }
