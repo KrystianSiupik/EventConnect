@@ -142,6 +142,27 @@ namespace EventConnect.Migrations
                     b.ToTable("Hobbies");
                 });
 
+            modelBuilder.Entity("Group", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Groups");
+                });
+
             modelBuilder.Entity("Localization", b =>
                 {
                     b.Property<int>("Id")
@@ -231,6 +252,21 @@ namespace EventConnect.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("UserGroup", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "GroupId");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("UserGroups");
+                });
+
             modelBuilder.Entity("UserHobbies", b =>
                 {
                     b.Property<int>("HobbyId")
@@ -313,6 +349,25 @@ namespace EventConnect.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("UserGroup", b =>
+                {
+                    b.HasOne("Group", "Group")
+                        .WithMany("UserGroups")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("User", "User")
+                        .WithMany("UserGroups")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("UserHobbies", b =>
                 {
                     b.HasOne("EventConnect.Entities.Hobby", null)
@@ -328,6 +383,11 @@ namespace EventConnect.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Group", b =>
+                {
+                    b.Navigation("UserGroups");
+                });
+
             modelBuilder.Entity("Localization", b =>
                 {
                     b.Navigation("Events");
@@ -336,6 +396,8 @@ namespace EventConnect.Migrations
             modelBuilder.Entity("User", b =>
                 {
                     b.Navigation("OrganizedEvents");
+
+                    b.Navigation("UserGroups");
                 });
 #pragma warning restore 612, 618
         }
