@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     public DbSet<Address> Addresses { get; set; }
     public DbSet<Hobby> Hobbies { get; set; }
     public DbSet<Event> Events { get; set; }
+    public DbSet<Message> Messages { get; set; }
 
 
     // Nowe DbSet'y dla grup
