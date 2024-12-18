@@ -29,6 +29,20 @@ namespace EventConnect.Models.Validators
                         }
                     }
                 });
+            RuleFor(x => x.GroupId)
+                .Custom((value, context) =>
+                {
+                    if (value != null)
+                    {
+                        var GroupExists = dbContext.Groups
+                            .Any(g => g.Id == value);
+
+                        if (!GroupExists)
+                        {
+                            context.AddFailure("Groups", "Group does not exist.");
+                        }
+                    }
+                });
         }
     }
 }
