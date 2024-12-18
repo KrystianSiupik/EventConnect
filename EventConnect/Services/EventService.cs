@@ -14,38 +14,56 @@ using EventConnect.Entities;
 using EventConnect.Models;
 using EventConnect.Projections;
 using Microsoft.AspNetCore.Authorization;
+using EventConnect.DTOs;
 using Microsoft.Data.SqlClient;
 
 namespace EventConnect.Projections
 {
     public static class EventProjection
     {
-		public static EventDto MapToEventDto(Event e)
-		{
-			return new EventDto
-			{
-				Id = e.Id,
-				Name = e.Name,
-				Description = e.Description,
-				Organizer = new Event_OrganizerDto
-				{
-					FirstName = e.Organizer.FirstName,
-					LastName = e.Organizer.LastName,
-					Email = e.Organizer.Email
-				},
-				MaxAttendance = e.MaxAttendance,
-				Latitude = e.Latitude,
-				Longitude = e.Longitude,
-				StartDate = e.StartDate,
-				EndDate = e.EndDate,
-				Attendees = e.Participants.Select(ep => ep.User.Id).ToList(), // Pobieranie ID użytkowników
-				Categories = e.Categories.Select(c => c.Name).ToList()
-			};
-		}
+        public static EventDto MapToEventDto(Event e)
+        {
+            return new EventDto
+            {
+                Id = e.Id,
+                Name = e.Name,
+                Description = e.Description,
+                Organizer = new Event_OrganizerDto
+                {
+                    FirstName = e.Organizer.FirstName,
+                    LastName = e.Organizer.LastName,
+                    Email = e.Organizer.Email
+                },
+                Group = GroupProjection.MapToGroupDto(e.Group),
+                MaxAttendance = e.MaxAttendance,
+                Latitude = e.Latitude,
+                Longitude = e.Longitude,
+                StartDate = e.StartDate,
+                EndDate = e.EndDate,
+                Attendees = e.Participants.Select(ep => ep.User.Id).ToList(),
+                Categories = e.Categories.Select(a => a.Name).ToList()
+            };
+        }   
+    }
 
-	}
+    public static class GroupProjection
+    {
+        public static GroupDto? MapToGroupDto(Group? g)
+        {
+            if (g == null)
+            {
+                return null;
+            }
+
+            return new GroupDto
+            {
+                Id = g.Id,
+                Name = g.Name,
+                Description = g.Description
+            };
+        }
+    }
 }
-
 
 
 namespace EventConnect.Services
@@ -79,22 +97,36 @@ namespace EventConnect.Services
 	        _emailService = emailService;
         }
 
-		public async Task<List<EventDto>> GetEvents()
-		{
-			var eventsDto = await _dbContext.Events
-				.Include(e => e.Organizer)
-				.Include(e => e.Participants) // Łączenie z EventParticipants
-				.ThenInclude(ep => ep.User) // Pobranie danych użytkowników
-				.Include(e => e.Categories)
-				.Select(e => EventProjection.MapToEventDto(e))
-				.ToListAsync();
+        public async Task<List<EventDto>> GetEvents()
+        {
+            var events = await _dbContext.Events
+                .Include(e => e.Organizer)
+                .Include(e => e.Participants)
+                    .ThenInclude(ep => ep.User)
+                .Include(e => e.Categories)
+                .Include(e => e.Group)
+                    .ThenInclude(g => g.UserGroups)
+                .ToListAsync();
 
-			return eventsDto;
-		}
+            // Authorization
+            List<EventDto> eventsDto = new();
+            foreach (var eventSingle in events)
+            {
+                var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read)).Result;
 
-		public async Task<List<EventDto>> GetEvents(int month, int year)
-		{
-			var eventsDto = await _dbContext.Events
+                if (authorizationResult.Succeeded)
+                {
+                    eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
+                }
+            }
+
+            return eventsDto;
+        }
+
+
+        public async Task<List<EventDto>> GetEvents(int month, int year)
+        {
+			var events = await _dbContext.Events
 				.Where(e => e.StartDate.HasValue &&
 				            e.StartDate.Value.Year == year &&
 				            e.StartDate.Value.Month == month)
@@ -102,11 +134,24 @@ namespace EventConnect.Services
 				.Include(e => e.Participants)
 				.ThenInclude(ep => ep.User)
 				.Include(e => e.Categories)
-				.Select(e => EventProjection.MapToEventDto(e))
+                .Include(e => e.Group)
+                    .ThenInclude(g => g.UserGroups)
 				.ToListAsync();
 
-			return eventsDto;
-		}
+            // Authorization
+            List<EventDto> eventsDto = new();
+            foreach (var eventSingle in events)
+            {
+                var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read)).Result;
+
+                if (authorizationResult.Succeeded)
+                {
+                    eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
+                }
+            }
+
+            return eventsDto;
+        }
 
 
 		public async Task<List<EventDto>> GetEventHistory(int id, string? role)
@@ -125,7 +170,9 @@ namespace EventConnect.Services
 					.Where(e => e.Participants.Any(ep => ep.UserId == id)) // Sprawdzanie uczestnictwa
 					.Include(e => e.Organizer)
 					.Include(e => e.Categories)
-					.Select(e => EventProjection.MapToEventDto(e))
+                    .Include(e => e.Group)
+                        .ThenInclude(g => g.UserGroups)
+                    .Select(e => EventProjection.MapToEventDto(e))
 					.ToListAsync();
 			}
 			else if (isOrganiser == 0)
@@ -136,26 +183,38 @@ namespace EventConnect.Services
 					.Include(e => e.Participants)
 					.ThenInclude(ep => ep.User)
 					.Include(e => e.Categories)
-					.Select(e => EventProjection.MapToEventDto(e))
+                    .Include(e => e.Group)
+                        .ThenInclude(g => g.UserGroups)
+                    .Select(e => EventProjection.MapToEventDto(e))
 					.ToListAsync();
 			}
 
 			return eventsDto;
 		}
 
-		public async Task<EventDto> GetEvent(int id)
-		{
-			var eventDto = await _dbContext.Events
-				.Where(e => e.Id == id)
-				.Include(e => e.Organizer)
-				.Include(e => e.Participants) // Uwzględnienie tabeli pośredniej
-				.ThenInclude(ep => ep.User) // Pobranie danych uczestników
-				.Include(e => e.Categories)
-				.Select(e => Projections.EventProjection.MapToEventDto(e))
-				.FirstOrDefaultAsync();
+        public async Task<EventDto> GetEvent(int id)
+        {
+            var eventSingle = await _dbContext.Events
+                    .Where(e => e.Id == id)
+                    .Include(e => e.Organizer)
+                    .Include(e => e.Participants)
+                    .ThenInclude(ep => ep.User)
+                    .Include(e => e.Categories)
+                    .Include(e => e.Group)
+                        .ThenInclude(g => g.UserGroups)
+                    .FirstOrDefaultAsync();
+            
+            // Authorization
+            var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read)).Result;
 
-			return eventDto;
-		}
+            if (!authorizationResult.Succeeded)
+            {
+                return null;
+            }
+
+            return EventProjection.MapToEventDto(eventSingle);
+
+        }
 
 		public async Task<EventDto> CreateEvent(CreateEventDto dto)
         {
@@ -164,26 +223,33 @@ namespace EventConnect.Services
                 Name = dto.Name,
                 Description = dto.Description,
                 OrganizerId = _userContextService.GetUserId,
+                GroupId = dto.GroupId ?? null,
                 Longitude = dto.Longitude,
                 Latitude = dto.Latitude,
                 MaxAttendance = dto.MaxAttendance,
                 StartDate = dto.StartDate ?? DateTime.Today,
                 EndDate = dto.EndDate,
+                Group = await _dbContext.Groups
+                    .Include(g => g.UserGroups)
+                    .FirstOrDefaultAsync(g => g.Id == dto.GroupId),
                 Categories = await _dbContext.Hobbies
                     .Where(h => dto.Categories.Contains(h.Id))
                     .ToListAsync()
             };
 
-            _dbContext.Events.Add(newEvent);
+            var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, newEvent, new ResourceOperationRequirement(ResourceOperation.Create)).Result;
 
+            if (!authorizationResult.Succeeded)
+            {
+                throw new UnauthorizedAccessException(authorizationResult.Failure.FailureReasons.First().Message);
+            }
+
+            _dbContext.Events.Add(newEvent);
             await _dbContext.SaveChangesAsync();
 
-            var newEventDto = await GetEvent(newEvent.Id);
-
-            return newEventDto;
+            return await GetEvent(newEvent.Id);
         }
 
-        // TODO: Add validation to UpdateEvent!
         public async Task<bool> UpdateEvent(int id, UpdateEventDto updatedEvent)
         {
             var existingEvent = await _dbContext.Events
@@ -196,10 +262,10 @@ namespace EventConnect.Services
 
             var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, existingEvent, new ResourceOperationRequirement(ResourceOperation.Update)).Result;
 
-            if(!authorizationResult.Succeeded)
-			{
-				throw new ForbiddenException();
-			}
+            if (!authorizationResult.Succeeded)
+            {
+                throw new UnauthorizedAccessException(authorizationResult.Failure.FailureReasons.First().Message);
+            }
 
             // Aktualizowanie tylko tych pól, które zostały przekazane
             if (updatedEvent.Name != null)
@@ -242,48 +308,58 @@ namespace EventConnect.Services
 
 			var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, eventItem, new ResourceOperationRequirement(ResourceOperation.Delete)).Result;
 
-			if (!authorizationResult.Succeeded)
-			{
-				throw new ForbiddenException();
-			}
+            if (!authorizationResult.Succeeded)
+            {
+                throw new UnauthorizedAccessException(authorizationResult.Failure.FailureReasons.First().Message);
+            }
 
-			_dbContext.Events.Remove(eventItem);
+            _dbContext.Events.Remove(eventItem);
             await _dbContext.SaveChangesAsync();
             return true;
         }
 
-		public async Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter)
-		{
-			var query = _dbContext.Events
-				.Include(e => e.Participants)
-				.ThenInclude(ep => ep.User)
-				.Include(e => e.Categories)
-				.AsQueryable();
+        public async Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter)
+        {
+            var query = _dbContext.Events
+                .Include(e => e.Participants)
+                    .ThenInclude(ep => ep.User)
+                .Include(e => e.Categories)
+                .AsQueryable();
 
-			if (!string.IsNullOrEmpty(filter.SearchPhrase))
-			{
-				query = query.Where(e => e.Name.ToLower().Contains(filter.SearchPhrase.ToLower()) ||
-				                         e.Description.ToLower().Contains(filter.SearchPhrase.ToLower()));
-			}
+            if (!string.IsNullOrEmpty(filter.SearchPhrase))
+            {
+                query = query.Where(e => e.Name.ToLower().Contains(filter.SearchPhrase.ToLower()) ||
+                                        e.Description.ToLower().Contains(filter.SearchPhrase.ToLower()));
+            }
 
-			if (filter.Categories != null && filter.Categories.Any())
-			{
-				query = query.Where(e => e.Categories.Any(c => filter.Categories.Contains(c.Name)));
-			}
+            if (filter.Categories != null && filter.Categories.Any())
+            {
+                query = query.Where(e => e.Categories.Any(c => filter.Categories.Contains(c.Name)));
+            }
 
-			if (filter.StartDate.HasValue)
-			{
-				query = query.Where(e => e.StartDate >= filter.StartDate.Value);
-			}
-			if (filter.EndDate.HasValue)
-			{
-				query = query.Where(e => e.EndDate <= filter.EndDate.Value);
-			}
+            if (filter.StartDate.HasValue)
+            {
+                query = query.Where(e => e.StartDate >= filter.StartDate.Value);
+            }
+            if (filter.EndDate.HasValue)
+            {
+                query = query.Where(e => e.EndDate <= filter.EndDate.Value);
+            }
 
-			return await query
-				.Select(e => EventProjection.MapToEventDto(e))
-				.ToListAsync();
-		}
+            // Authorization
+            List<EventDto> eventsDto = new();
+            foreach (var eventSingle in query)
+            {
+                var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read)).Result;
+
+                if (authorizationResult.Succeeded)
+                {
+                    eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
+                }
+            }
+
+            return eventsDto;
+        }
 
 
 		public async Task<List<int>> GetMonthlyEventCountsAsync(int year)
@@ -314,18 +390,28 @@ namespace EventConnect.Services
 		public async Task JoinEvent(int eventId)
 		{
 			var userId = _userContextService.GetUserId;
-			var eventEntity = await _dbContext.Events.FindAsync(eventId);
-
+			
+            // 1. Whether event exists
+            var eventEntity = await _dbContext.Events.FindAsync(eventId);
 			if (eventEntity == null)
 				throw new NotFoundException("Event not found");
 
-			var existingParticipant = await _dbContext.EventParticipant
-				.FirstOrDefaultAsync(ep => ep.EventId == eventId && ep.UserId == userId);
+            // 2. Whether user belongs to a group, if event is closed
+            if (eventEntity.GroupId != null)
+            {
+                var belongsToGroup = _dbContext.Groups.Any(g => g.Id == eventEntity.GroupId && g.UserGroups.Any(ug => ug.UserId == userId));
+                if (belongsToGroup == false)
+                {
+                    throw new UnauthorizedAccessException("User does not belong to group");
+                }
+            }
 
+            // 3. Whether user is already a participant
+            var existingParticipant = await _dbContext.EventParticipant.FirstOrDefaultAsync(ep => ep.EventId == eventId && ep.UserId == userId);
 			if (existingParticipant != null)
 				throw new BadRequestException("You have already joined this event");
 
-			var participant = new EventParticipant
+            var participant = new EventParticipant
 			{
 				EventId = eventId,
 				UserId = userId,

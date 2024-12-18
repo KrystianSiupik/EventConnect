@@ -108,7 +108,6 @@ namespace EventConnect.Controllers
         [HttpPost("create")]
         public async Task<ActionResult<EventDto>> CreateEvent([FromBody] CreateEventDto dto)
         {
-
             try
             {
                 var newEventDto = await _eventService.CreateEvent(dto);
@@ -119,7 +118,7 @@ namespace EventConnect.Controllers
                 Console.WriteLine($"Błąd podczas tworzenia wydarzenia: {ex.Message}");
                 Console.WriteLine($"Szczegóły wyjątku: {ex.InnerException?.Message}");
 
-                return StatusCode(500, $"Błąd podczas tworzenia wydarzenia: {ex.InnerException?.Message}");
+                return StatusCode(500, $"Błąd podczas tworzenia wydarzenia: {ex.Message} {ex.InnerException?.Message}");
             }
         }
 
@@ -181,10 +180,10 @@ namespace EventConnect.Controllers
 		}
 
 
-		[HttpPost("join")]
-		public async Task<IActionResult> JoinEvent([FromBody] JoinEventDto dto)
+		[HttpPost("join/{id}")]
+		public async Task<IActionResult> JoinEvent([FromRoute] int id)
 		{
-			await _eventService.JoinEvent(dto.EventId);
+			await _eventService.JoinEvent(id);
 
 			return Ok("Successfully joined the event.");
 		}

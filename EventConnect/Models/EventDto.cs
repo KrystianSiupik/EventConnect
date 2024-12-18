@@ -1,4 +1,5 @@
 using EventConnect.Entities;
+using EventConnect.DTOs;
 
 public class EventDto
 {
@@ -13,7 +14,8 @@ public class EventDto
 	public float Longitude { get; set; }
 
     public Event_OrganizerDto Organizer { get; set; }
-    
+    public GroupDto? Group { get; set; }
+
     public virtual ICollection<int>? Attendees { get; set; } = new List<int>();
     public virtual ICollection<string>? Categories { get; set; } = new List<string>();
 

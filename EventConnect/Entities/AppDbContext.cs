@@ -15,9 +15,6 @@ public class AppDbContext : DbContext
     public DbSet<EventParticipant> EventParticipant { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     public DbSet<Message> Messages { get; set; }
-
-
-    // Nowe DbSet'y dla grup
     public DbSet<Group> Groups { get; set; }
     public DbSet<UserGroup> UserGroups { get; set; }
 
@@ -32,7 +29,6 @@ public class AppDbContext : DbContext
             }
         }
 
-        // Istniejące konfiguracje
         // USER (USERHOBBIES)
         modelBuilder.Entity<User>(entity =>
         {
@@ -68,7 +64,6 @@ public class AppDbContext : DbContext
                 .HasDefaultValue(EventStatus.Pending);
         });
 
-        // Definicja klucza złożonego w tabeli UserGroup
         modelBuilder.Entity<UserGroup>()
             .HasKey(ug => new { ug.UserId, ug.GroupId });
 
