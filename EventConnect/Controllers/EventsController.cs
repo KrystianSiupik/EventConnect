@@ -152,12 +152,31 @@ namespace EventConnect.Controllers
             return NoContent(); // Deleted
         }
 
-        /*[HttpGet]
+		/*[HttpGet]
         public async Task<IActionResult> GetEvents([FromQuery] EventFilterDto filter)
         {
             var events = await _eventService.GetFilteredEvents(filter);
             return Ok(events);
         }*/
 
-    }
+		[Authorize]
+		[HttpGet("countByMonth")]
+		public async Task<ActionResult<List<int>>> GetEventsCountByMonth([FromQuery] int year)
+		{
+			if (year == 0)
+			{
+				return BadRequest("Year is required.");
+			}
+
+			// Pobierz liczbę wydarzeń dla każdego miesiąca w danym roku
+			var eventCounts = await _eventService.GetMonthlyEventCountsAsync(year);
+
+			if (eventCounts == null || eventCounts.Count == 0)
+			{
+				return NotFound("No events found for the specified year.");
+			}
+
+			return Ok(eventCounts);
+		}
+	}
 }

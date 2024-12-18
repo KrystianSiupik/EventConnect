@@ -13,9 +13,11 @@ public class AppDbContext : DbContext
     public DbSet<Address> Addresses { get; set; }
     public DbSet<Hobby> Hobbies { get; set; }
     public DbSet<Event> Events { get; set; }
+    public DbSet<EventParticipant> EventParticipant { get; set; }
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
 
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+	protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Apply a default delete behavior for foreign keys
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
@@ -52,23 +54,28 @@ public class AppDbContext : DbContext
                 .HasForeignKey(e => e.OrganizerId);
 
             entity
-                .HasMany(e => e.Attendees)
-                .WithMany(a => a.AttendedEvents)
-                .UsingEntity<Dictionary<string, object>>("Attendees",
-                    l => l.HasOne<User>().WithMany().HasForeignKey("AttendeeId").OnDelete(DeleteBehavior.NoAction),
-                    r => r.HasOne<Event>().WithMany().HasForeignKey("EventId").OnDelete(DeleteBehavior.Cascade));
-
-            entity
                 .HasMany(e => e.Categories)
                 .WithMany(c => c.Events)
                 .UsingEntity<Dictionary<string, object>>("EventCategories",
                     l => l.HasOne<Hobby>().WithMany().HasForeignKey("HobbyId").OnDelete(DeleteBehavior.Restrict),
                     r => r.HasOne<Event>().WithMany().HasForeignKey("EventId").OnDelete(DeleteBehavior.Cascade));
 
-
             entity
                 .Property(e => e.Status)
                 .HasDefaultValue(EventStatus.Pending);
         });
-    }
+
+        modelBuilder.Entity<EventParticipant>()
+	        .HasKey(ep => new { ep.EventId, ep.UserId }); // Klucz z³o¿ony
+
+        modelBuilder.Entity<EventParticipant>()
+	        .HasOne(ep => ep.Event) // Relacja z Event
+	        .WithMany(e => e.Participants)
+	        .HasForeignKey(ep => ep.EventId);
+
+        modelBuilder.Entity<EventParticipant>()
+	        .HasOne(ep => ep.User) // Relacja z User
+	        .WithMany(u => u.Events)
+	        .HasForeignKey(ep => ep.UserId);
+	}
 }

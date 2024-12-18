@@ -12,10 +12,9 @@ public class Event
     public DateTime? EndDate { get; set; } = DateTime.Today;
     public float Latitude { get; set; }
     public float Longitude { get; set; }
-
     public virtual User Organizer { get; set; }
-    public virtual ICollection<User> Attendees { get; set; } = new List<User>();
-    public virtual ICollection<Hobby> Categories { get; set; } = new List<Hobby>();
+	public virtual ICollection<EventParticipant> Participants { get; set; } = new List<EventParticipant>();
+	public virtual ICollection<Hobby> Categories { get; set; } = new List<Hobby>();
 }
 
 public enum EventStatus

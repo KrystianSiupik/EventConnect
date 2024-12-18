@@ -16,6 +16,6 @@ public class User
     public virtual Role Role { get; set; }
     public virtual ICollection<Hobby> Hobbies { get; set; } = new List<Hobby>();
     public virtual ICollection<Event> OrganizedEvents { get; set; } = new List<Event>();
-    public virtual ICollection<Event> AttendedEvents { get; set; } = new List<Event>();
-    public bool IsEmailConfirmed { get; set; } = false;
+	public virtual ICollection<EventParticipant> Events { get; set; } = new List<EventParticipant>();
+	public bool IsEmailConfirmed { get; set; } = false;
 }

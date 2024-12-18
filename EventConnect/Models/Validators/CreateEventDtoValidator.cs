@@ -10,8 +10,6 @@ namespace EventConnect.Models.Validators
     {
         public CreateEventDtoValidator(AppDbContext dbContext)
         {
-            RuleFor(x => x.PriceOfEntry)
-                .GreaterThanOrEqualTo(0);
 
             RuleFor(x => x.Categories)
                 .Custom((value, context) =>
