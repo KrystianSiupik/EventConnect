@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using EventConnect.Entities;
 
 
 namespace EventConnect.Controllers
@@ -177,6 +178,15 @@ namespace EventConnect.Controllers
 			}
 
 			return Ok(eventCounts);
+		}
+
+
+		[HttpPost("join")]
+		public async Task<IActionResult> JoinEvent([FromBody] JoinEventDto dto)
+		{
+			await _eventService.JoinEvent(dto.EventId);
+
+			return Ok("Successfully joined the event.");
 		}
 	}
 }

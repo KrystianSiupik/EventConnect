@@ -105,7 +105,7 @@ namespace EventConnect.Middleware
 				_authSettings.JwtIssuer,
 				_authSettings.JwtIssuer,
 				claims,
-				expires: DateTime.UtcNow.AddMinutes(5), // Nowy Access Token jest ważny przez godzinę
+				expires: DateTime.UtcNow.AddMinutes(15), // Nowy Access Token jest ważny przez godzinę
 				signingCredentials: credentials
 			);
 

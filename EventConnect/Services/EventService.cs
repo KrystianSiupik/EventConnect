@@ -61,8 +61,7 @@ namespace EventConnect.Services
         public Task<bool> UpdateEvent(int id, UpdateEventDto updatedEvent);
         public Task<bool> DeleteEvent(int id);
         public Task<List<int>> GetMonthlyEventCountsAsync(int year);
-
-
+        public Task JoinEvent(int eventId);
     }
 
     public class EventService : IEventService
@@ -312,5 +311,29 @@ namespace EventConnect.Services
 			return eventCounts;
 		}
 
+		public async Task JoinEvent(int eventId)
+		{
+			var userId = _userContextService.GetUserId;
+			var eventEntity = await _dbContext.Events.FindAsync(eventId);
+
+			if (eventEntity == null)
+				throw new NotFoundException("Event not found");
+
+			var existingParticipant = await _dbContext.EventParticipant
+				.FirstOrDefaultAsync(ep => ep.EventId == eventId && ep.UserId == userId);
+
+			if (existingParticipant != null)
+				throw new BadRequestException("You have already joined this event");
+
+			var participant = new EventParticipant
+			{
+				EventId = eventId,
+				UserId = userId,
+				JoinedAt = DateTime.Now
+			};
+
+			_dbContext.EventParticipant.Add(participant);
+			await _dbContext.SaveChangesAsync();
+		}
 	}
 }

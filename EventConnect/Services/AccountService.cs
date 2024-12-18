@@ -126,8 +126,8 @@ namespace EventConnect.Services
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
             var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-			//var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
-			var expires = DateTime.Now.AddMinutes(2);
+			var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
+		
 			var token = new JwtSecurityToken(_authenticationSettings.JwtIssuer,
                 _authenticationSettings.JwtIssuer,
                 claims,
