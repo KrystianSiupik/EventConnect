@@ -108,18 +108,9 @@ namespace EventConnect.Controllers
         [HttpPost("create")]
         public async Task<ActionResult<EventDto>> CreateEvent([FromBody] CreateEventDto dto)
         {
-            try
-            {
-                var newEventDto = await _eventService.CreateEvent(dto);
-                return CreatedAtAction(nameof(GetEvent), new { id = newEventDto.Id }, newEventDto);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Błąd podczas tworzenia wydarzenia: {ex.Message}");
-                Console.WriteLine($"Szczegóły wyjątku: {ex.InnerException?.Message}");
+            var newEventDto = await _eventService.CreateEvent(dto);
 
-                return StatusCode(500, $"Błąd podczas tworzenia wydarzenia: {ex.Message} {ex.InnerException?.Message}");
-            }
+            return CreatedAtAction(nameof(GetEvent), new { id = newEventDto.Id }, newEventDto);
         }
 
         // .../api/events/update/{id}
