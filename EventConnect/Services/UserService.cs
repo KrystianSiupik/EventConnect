@@ -9,16 +9,12 @@ using System.Threading.Tasks;
 namespace EventConnect.Services;
  public interface IUserService
     {
-        // Metoda do pobrania wszystkich użytkowników
-        Task<List<User>> GetAllUsersAsync();
+        Task<List<UserDto>> GetAllUsersAsync();
 
-        // Metoda do pobrania użytkownika po jego ID
         Task<User> GetUserByIdAsync(int userId);
 
-        // Metoda do aktualizacji użytkownika
         Task<User> UpdateUserAsync(int userId, UpdateUserDto updateUserDto);
 
-        // Metoda do usunięcia użytkownika
         Task<User> DeleteUserAsync(int userId);
     }
 
@@ -34,15 +30,32 @@ public class UserService : IUserService
         }
 
         // Metoda do pobrania wszystkich użytkowników
-        public async Task<List<User>> GetAllUsersAsync()
+        public async Task<List<UserDto>> GetAllUsersAsync()
         {
-            return await _context.Users.Include(u => u.Address).ToListAsync();
+            var users = await _context.Users.ToListAsync();
+            
+            return users.Select(user => new UserDto
+            {
+                Id = user.Id,
+                Email = user.Email,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+            }).ToList();
         }
+
 
         // Metoda do pobrania użytkownika po jego ID
         public async Task<User> GetUserByIdAsync(int userId)
         {
-            return await _context.Users.Include(u => u.Address).FirstOrDefaultAsync(u => u.Id == userId);
+            var user = await _context.Users
+                .Include(u => u.Hobbies)
+                .Include(u => u.OrganizedEvents)
+                .Include(u => u.AttendedEvents)
+                .Include(u => u.UserGroups)  // Ładowanie powiązanych grup
+                .ThenInclude(ug => ug.Group) // Ładowanie szczegółów grupy
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            return user;
         }
 
         // Metoda do aktualizacji użytkownika

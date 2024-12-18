@@ -66,6 +66,9 @@ namespace EventConnect.Migrations
                     b.Property<float>("Longitude")
                         .HasColumnType("real");
 
+                    b.Property<float>("Longitude")
+                        .HasColumnType("real");
+
                     b.Property<long>("MaxAttendance")
                         .HasColumnType("bigint");
 
@@ -239,6 +242,21 @@ namespace EventConnect.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("UserGroup", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "GroupId");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("UserGroups");
+                });
+
             modelBuilder.Entity("UserHobbies", b =>
                 {
                     b.Property<int>("HobbyId")
@@ -328,6 +346,25 @@ namespace EventConnect.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("UserGroup", b =>
+                {
+                    b.HasOne("Group", "Group")
+                        .WithMany("UserGroups")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("User", "User")
+                        .WithMany("UserGroups")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("UserHobbies", b =>
                 {
                     b.HasOne("EventConnect.Entities.Hobby", null)
@@ -353,6 +390,8 @@ namespace EventConnect.Migrations
                     b.Navigation("Events");
 
                     b.Navigation("OrganizedEvents");
+
+                    b.Navigation("UserGroups");
                 });
 #pragma warning restore 612, 618
         }

@@ -5,7 +5,6 @@ public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
-
     }
 
     public DbSet<User> Users { get; set; }
@@ -15,9 +14,14 @@ public class AppDbContext : DbContext
     public DbSet<Event> Events { get; set; }
     public DbSet<EventParticipant> EventParticipant { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
+    public DbSet<Message> Messages { get; set; }
 
 
-	protected override void OnModelCreating(ModelBuilder modelBuilder)
+    // Nowe DbSet'y dla grup
+    public DbSet<Group> Groups { get; set; }
+    public DbSet<UserGroup> UserGroups { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Apply a default delete behavior for foreign keys
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
@@ -28,10 +32,10 @@ public class AppDbContext : DbContext
             }
         }
 
+        // Istniejące konfiguracje
         // USER (USERHOBBIES)
         modelBuilder.Entity<User>(entity =>
         {
-
             entity
                 .HasMany(u => u.Hobbies)
                 .WithMany(h => h.Users)
@@ -42,7 +46,6 @@ public class AppDbContext : DbContext
             entity
                 .Property(u => u.IsFirstLogin)
                 .HasDefaultValue(true);
-
         });
 
         // EVENT (ATTENDEES, EVENTCATEGORIES)
@@ -65,8 +68,23 @@ public class AppDbContext : DbContext
                 .HasDefaultValue(EventStatus.Pending);
         });
 
+        // Definicja klucza złożonego w tabeli UserGroup
+        modelBuilder.Entity<UserGroup>()
+            .HasKey(ug => new { ug.UserId, ug.GroupId });
+
+        modelBuilder.Entity<UserGroup>()
+            .HasOne(ug => ug.User)
+            .WithMany(u => u.UserGroups)
+            .HasForeignKey(ug => ug.UserId);
+
+        modelBuilder.Entity<UserGroup>()
+            .HasOne(ug => ug.Group)
+            .WithMany(g => g.UserGroups)
+            .HasForeignKey(ug => ug.GroupId);
+    
+
         modelBuilder.Entity<EventParticipant>()
-	        .HasKey(ep => new { ep.EventId, ep.UserId }); // Klucz z�o�ony
+	        .HasKey(ep => new { ep.EventId, ep.UserId }); // Klucz złożony
 
         modelBuilder.Entity<EventParticipant>()
 	        .HasOne(ep => ep.Event) // Relacja z Event
