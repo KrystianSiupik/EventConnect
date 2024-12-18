@@ -10,9 +10,6 @@ namespace EventConnect.Models.Validators
     {
         public CreateEventDtoValidator(AppDbContext dbContext)
         {
-            RuleFor(x => x.PriceOfEntry)
-                .GreaterThanOrEqualTo(0);
-
             RuleFor(x => x.Categories)
                 .Custom((value, context) =>
                 {
@@ -26,6 +23,20 @@ namespace EventConnect.Models.Validators
                         if (categoryIdsInDb.Count != value.Count)
                         {
                             context.AddFailure("Categories", "One or more hobbies do not exist.");
+                        }
+                    }
+                });
+            RuleFor(x => x.GroupId)
+                .Custom((value, context) =>
+                {
+                    if (value != null)
+                    {
+                        var GroupExists = dbContext.Groups
+                            .Any(g => g.Id == value);
+
+                        if (!GroupExists)
+                        {
+                            context.AddFailure("Groups", "Group does not exist.");
                         }
                     }
                 });

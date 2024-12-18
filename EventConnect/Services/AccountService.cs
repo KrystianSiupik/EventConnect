@@ -16,6 +16,8 @@ using Google.Apis.Auth;
 using Azure.Core;
 using Microsoft.AspNetCore.Components;
 using Org.BouncyCastle.Crypto.Parameters;
+using System.Security.Cryptography;
+using EventConnect.Entities;
 
 namespace EventConnect.Services
 {
@@ -29,6 +31,7 @@ namespace EventConnect.Services
         public Task<bool> ConfirmEmail(string token, string email);
         public Task<string> GeneratePasswordResetToken(string email);
         public Task<bool> ResetPassword(string token, string email, string newPassword, string confirmPassword);
+
     }
 
     public class AccountService : IAccountService
@@ -38,14 +41,16 @@ namespace EventConnect.Services
         private readonly AuthenticationSettings _authenticationSettings;
         private readonly NavigationManager _navigationManager;
         private readonly IEmailService _emailService;
+        private readonly IUserContextService _userContextService;
 
-        public AccountService(AppDbContext dbContext, IPasswordHasher<User> passwordHasher, AuthenticationSettings authenticationSettings, NavigationManager navigationManager, IEmailService emailService)
+        public AccountService(AppDbContext dbContext, IPasswordHasher<User> passwordHasher, AuthenticationSettings authenticationSettings, NavigationManager navigationManager, IEmailService emailService, IUserContextService userContextService)
         {
             _authenticationSettings = authenticationSettings;
             _passwordHasher = passwordHasher;
             _dbContext = dbContext;
             _navigationManager = navigationManager;
             _emailService = emailService;
+            _userContextService = userContextService;
         }
 
         public async Task<GoogleJsonWebSignature.Payload> VerifyGoogleToken(string token)
@@ -121,15 +126,34 @@ namespace EventConnect.Services
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
             var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-            var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
-            var token = new JwtSecurityToken(_authenticationSettings.JwtIssuer,
+			var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
+		
+			var token = new JwtSecurityToken(_authenticationSettings.JwtIssuer,
                 _authenticationSettings.JwtIssuer,
                 claims,
                 expires: expires,
                 signingCredentials: cred);
 
             var tokenHandler = new JwtSecurityTokenHandler();
-            return tokenHandler.WriteToken(token);
+            var refreshToken = GenerateRefreshToken();
+            
+            var userRefreshToken = _dbContext.RefreshTokens.FirstOrDefault(rt => rt.UserId == user.Id);
+            if (userRefreshToken is null)
+			{
+				_dbContext.RefreshTokens.Add(new RefreshToken
+				{
+					Token = refreshToken,
+					ExpiryDate = DateTime.UtcNow.AddDays(7),
+					UserId = user.Id
+				});
+			}
+			else
+			{
+				userRefreshToken.Token = refreshToken;
+				userRefreshToken.ExpiryDate = DateTime.UtcNow.AddDays(7);
+			}
+            _dbContext.SaveChanges();
+			return tokenHandler.WriteToken(token);
 
         }
 
@@ -351,5 +375,15 @@ namespace EventConnect.Services
             }
         }
 
-    }
+		private string GenerateRefreshToken()
+		{
+			var randomNumber = new byte[32];
+			using (var rng = RandomNumberGenerator.Create())
+			{
+				rng.GetBytes(randomNumber);
+			}
+			return Convert.ToBase64String(randomNumber);
+		}
+
+	}
 }

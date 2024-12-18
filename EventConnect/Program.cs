@@ -76,6 +76,7 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IValidator<RegisterUserDto>, RegisterUserDtoValidator>();
 builder.Services.AddScoped<IValidator<CreateEventDto>, CreateEventDtoValidator>();
 builder.Services.AddScoped<ErrorHandlingMiddleware>();
+
 builder.Services.AddTransient<IEmailService, EmailService>();
 builder.Services.AddScoped<IUserContextService, UserContextService>();
 builder.Services.AddHttpContextAccessor();
@@ -96,6 +97,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseMiddleware<ErrorHandlingMiddleware>();
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
@@ -104,6 +106,7 @@ app.UseRouting();
 app.UseCors("AllowReactApp");
 
 app.UseAuthentication();
+app.UseMiddleware<TokenRefreshMiddleware>();
 app.UseAuthorization();
 
 app.MapControllerRoute(

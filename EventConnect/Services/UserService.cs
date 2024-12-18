@@ -50,7 +50,6 @@ public class UserService : IUserService
             var user = await _context.Users
                 .Include(u => u.Hobbies)
                 .Include(u => u.OrganizedEvents)
-                .Include(u => u.AttendedEvents)
                 .Include(u => u.UserGroups)  // Ładowanie powiązanych grup
                 .ThenInclude(ug => ug.Group) // Ładowanie szczegółów grupy
                 .FirstOrDefaultAsync(u => u.Id == userId);

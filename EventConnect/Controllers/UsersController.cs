@@ -63,13 +63,6 @@ namespace EventConnect.Controllers
                     EndDate = e.EndDate
                 }).ToList(),
 
-                AttendedEvents = user.AttendedEvents.Select(e => new EventDto
-                {
-                    Id = e.Id,
-                    Name = e.Name,
-                    StartDate = e.StartDate,
-                    EndDate = e.EndDate
-                }).ToList(),
                 
                 // Zmienione na GroupDto
                 UserGroups = user.UserGroups.Select(ug => new GroupDto

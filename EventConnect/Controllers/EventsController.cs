@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using EventConnect.Entities;
 
 
 namespace EventConnect.Controllers
@@ -107,19 +108,9 @@ namespace EventConnect.Controllers
         [HttpPost("create")]
         public async Task<ActionResult<EventDto>> CreateEvent([FromBody] CreateEventDto dto)
         {
+            var newEventDto = await _eventService.CreateEvent(dto);
 
-            try
-            {
-                var newEventDto = await _eventService.CreateEvent(dto);
-                return CreatedAtAction(nameof(GetEvent), new { id = newEventDto.Id }, newEventDto);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Błąd podczas tworzenia wydarzenia: {ex.Message}");
-                Console.WriteLine($"Szczegóły wyjątku: {ex.InnerException?.Message}");
-
-                return StatusCode(500, $"Błąd podczas tworzenia wydarzenia: {ex.InnerException?.Message}");
-            }
+            return CreatedAtAction(nameof(GetEvent), new { id = newEventDto.Id }, newEventDto);
         }
 
         // .../api/events/update/{id}
@@ -152,12 +143,40 @@ namespace EventConnect.Controllers
             return NoContent(); // Deleted
         }
 
-        /*[HttpGet]
+		/*[HttpGet]
         public async Task<IActionResult> GetEvents([FromQuery] EventFilterDto filter)
         {
             var events = await _eventService.GetFilteredEvents(filter);
             return Ok(events);
         }*/
 
-    }
+		[Authorize]
+		[HttpGet("countByMonth")]
+		public async Task<ActionResult<List<int>>> GetEventsCountByMonth([FromQuery] int year)
+		{
+			if (year == 0)
+			{
+				return BadRequest("Year is required.");
+			}
+
+			// Pobierz liczbę wydarzeń dla każdego miesiąca w danym roku
+			var eventCounts = await _eventService.GetMonthlyEventCountsAsync(year);
+
+			if (eventCounts == null || eventCounts.Count == 0)
+			{
+				return NotFound("No events found for the specified year.");
+			}
+
+			return Ok(eventCounts);
+		}
+
+
+		[HttpPost("join/{id}")]
+		public async Task<IActionResult> JoinEvent([FromRoute] int id)
+		{
+			await _eventService.JoinEvent(id);
+
+			return Ok("Successfully joined the event.");
+		}
+	}
 }
