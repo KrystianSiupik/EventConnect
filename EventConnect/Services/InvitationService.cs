@@ -171,6 +171,7 @@ namespace EventConnect.Services
 
             existingInvitation.Status = status;
             existingInvitation.JoinedAt = DateTime.Now;
+            existingInvitation.Token = null;
 
             _dbContext.Entry(existingInvitation).State = EntityState.Modified;
             await _dbContext.SaveChangesAsync();

@@ -394,7 +394,9 @@ namespace EventConnect.Services
             // 1. Whether event exists
             var eventEntity = await _dbContext.Events.FindAsync(eventId);
 			if (eventEntity == null)
-				throw new NotFoundException("Event not found");
+            {
+				throw new NotFoundException("Event not found!");
+            }
 
             // 2. Whether user belongs to a group, if event is closed
             if (eventEntity.GroupId != null)
@@ -402,20 +404,26 @@ namespace EventConnect.Services
                 var belongsToGroup = _dbContext.Groups.Any(g => g.Id == eventEntity.GroupId && g.UserGroups.Any(ug => ug.UserId == userId));
                 if (belongsToGroup == false)
                 {
-                    throw new UnauthorizedAccessException("User does not belong to group");
+                    throw new UnauthorizedAccessException("User does not belong to group!");
                 }
             }
 
-            // 3. Whether user is already a participant
-            var existingParticipant = await _dbContext.EventParticipant.FirstOrDefaultAsync(ep => ep.EventId == eventId && ep.UserId == userId);
-			if (existingParticipant != null)
-				throw new BadRequestException("You have already joined this event");
+            // 3. Whether user is already a participant or organizer
+            bool isParticipant = await _dbContext.EventParticipant.AnyAsync(ep => ep.EventId == eventId && ep.UserId == userId && ep.Status == ParticipationStatus.Confirmed);
+            bool isOrganizer = await _dbContext.Events.AnyAsync(e => e.Id == eventId && e.OrganizerId == userId);
+            
+            if (isParticipant || isOrganizer)
+            {
+				throw new BadRequestException("You have already joined this event!");
+            }
 
             var participant = new EventParticipant
-			{
-				EventId = eventId,
-				UserId = userId,
-				JoinedAt = DateTime.Now
+            {
+                EventId = eventId,
+                UserId = userId,
+                InvitedAt = null,
+                JoinedAt = DateTime.Now,
+                Status = ParticipationStatus.Confirmed,
 			};
 
 			_dbContext.EventParticipant.Add(participant);
