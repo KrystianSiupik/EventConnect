@@ -37,7 +37,7 @@ const RegisterForm = () => {
     password: yup
       .string()
       .required("Password is required")
-      .min(6, "Password is too short")
+      .min(8, "Password is too short")
       .max(50, "Password is too long"),
     confirmPassword: yup
       .string()

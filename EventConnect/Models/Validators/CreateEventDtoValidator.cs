@@ -10,8 +10,7 @@ namespace EventConnect.Models.Validators
     {
         public CreateEventDtoValidator(AppDbContext dbContext)
         {
-            RuleFor(x => x.PriceOfEntry)
-                .GreaterThanOrEqualTo(0);
+            
 
             RuleFor(x => x.Categories)
                 .Custom((value, context) =>
@@ -40,14 +39,7 @@ namespace EventConnect.Models.Validators
                     }
                 });
 
-            RuleFor(x => x.LocalizationId)
-                .Custom((value, context) => 
-                {
-                    var localization = dbContext.Localizations.Find(value);
-                    if (localization == null) {
-                        context.AddFailure("Localization", "Localization does not exist");
-                    }
-                });
+       
         }
     }
 }

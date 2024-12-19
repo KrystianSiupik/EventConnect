@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import LoginForm from "./pages/LoginForm";
 import RegisterForm from "./pages/RegisterForm";
 import Dashboard from "./pages/Dashboard";
+import PrivateRoutes from "./components/PrivateRoutes"; // Import PrivateRoute
 
 const AppRoutes = () => {
   return (
@@ -13,7 +14,12 @@ const AppRoutes = () => {
       <Route path="/events" element={<Events />} />
       <Route path="/login" element={<LoginForm />} />
       <Route path="/register" element={<RegisterForm />} />
-      <Route path="/dashboard" element={<Dashboard />} />
+
+      {/* Protected Route */}
+      <Route
+        path="/dashboard"
+        element={<PrivateRoutes element={<Dashboard />} />}
+      />
     </Routes>
   );
 };
