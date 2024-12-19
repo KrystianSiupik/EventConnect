@@ -40,7 +40,7 @@ namespace EventConnect.Projections
                 Longitude = e.Longitude,
                 StartDate = e.StartDate,
                 EndDate = e.EndDate,
-                Attendees = e.Participants.Select(ep => ep.User.Id).ToList(),
+                
                 Categories = e.Categories.Select(a => a.Name).ToList()
             };
         }   
@@ -97,32 +97,34 @@ namespace EventConnect.Services
 	        _emailService = emailService;
         }
 
-        public async Task<List<EventDto>> GetEvents()
+public async Task<List<EventDto>> GetEvents()
+{
+    var events = await _dbContext.Events
+        .Include(e => e.Organizer)
+        .Include(e => e.Participants)
+            .ThenInclude(ep => ep.User)
+        .Include(e => e.Categories)
+        .Include(e => e.Group)
+            .ThenInclude(g => g.UserGroups)
+        .ToListAsync();
+
+    // Authorization
+    List<EventDto> eventsDto = new();
+    foreach (var eventSingle in events)
+    {
+        var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read)).Result;
+
+        if (authorizationResult.Succeeded)
         {
-            var events = await _dbContext.Events
-                .Include(e => e.Organizer)
-                .Include(e => e.Participants)
-                    .ThenInclude(ep => ep.User)
-                .Include(e => e.Categories)
-                .Include(e => e.Group)
-                    .ThenInclude(g => g.UserGroups)
-                .ToListAsync();
-
-            // Authorization
-            List<EventDto> eventsDto = new();
-            foreach (var eventSingle in events)
-            {
-                var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read)).Result;
-
-                if (authorizationResult.Succeeded)
-                {
-                    eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
-                }
-            }
-
-            return eventsDto;
+            eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
         }
+    }
 
+    return eventsDto;
+}
+
+
+   
 
         public async Task<List<EventDto>> GetEvents(int month, int year)
         {
@@ -216,16 +218,20 @@ namespace EventConnect.Services
 
         }
 
+ 
+
 		public async Task<EventDto> CreateEvent(CreateEventDto dto)
         {
             var newEvent = new Event
             {
                 Name = dto.Name,
                 Description = dto.Description,
+
                 OrganizerId = _userContextService.GetUserId,
                 GroupId = dto.GroupId ?? null,
                 Longitude = dto.Longitude,
                 Latitude = dto.Latitude,
+
                 MaxAttendance = dto.MaxAttendance,
                 StartDate = dto.StartDate ?? DateTime.Today,
                 EndDate = dto.EndDate,
@@ -234,7 +240,9 @@ namespace EventConnect.Services
                     .FirstOrDefaultAsync(g => g.Id == dto.GroupId),
                 Categories = await _dbContext.Hobbies
                     .Where(h => dto.Categories.Contains(h.Id))
-                    .ToListAsync()
+                    .ToListAsync(),
+               
+              
             };
 
             var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, newEvent, new ResourceOperationRequirement(ResourceOperation.Create)).Result;
@@ -260,6 +268,7 @@ namespace EventConnect.Services
                 return false;
             }
 
+
             var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, existingEvent, new ResourceOperationRequirement(ResourceOperation.Update)).Result;
 
             if (!authorizationResult.Succeeded)
@@ -268,6 +277,7 @@ namespace EventConnect.Services
             }
 
             // Aktualizowanie tylko tych pól, które zostały przekazane
+
             if (updatedEvent.Name != null)
                 existingEvent.Name = updatedEvent.Name;
             if (updatedEvent.Description != null)
@@ -278,6 +288,7 @@ namespace EventConnect.Services
                 existingEvent.StartDate = updatedEvent.StartDate.Value;
             if (updatedEvent.EndDate.HasValue)
                 existingEvent.EndDate = updatedEvent.EndDate.Value;
+
 
             _dbContext.Entry(existingEvent).State = EntityState.Modified;
             await _dbContext.SaveChangesAsync();
