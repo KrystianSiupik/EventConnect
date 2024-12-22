@@ -7,7 +7,16 @@ const mapContainerStyle = {
   height: "100vh",
 };
 
-const Maps = ({ events, setNewEvent, mapCenter, setMapCenter }) => {
+const Maps = ({
+  events,
+  setNewEvent,
+  mapCenter,
+  setMapCenter,
+  handleDeleteEvent,
+  handleUpdateEvent,
+  handleJoinEvent,
+  handleLeaveEvent,
+}) => {
   const { isLoaded } = useLoadScript({
     googleMapsApiKey: "AIzaSyBTJzqbl1_3-Z28Ujqt1LGBKtb32_g_C1c", // Twój klucz API
     libraries: ["places"], // Dodaj bibliotekę "places" do obsługi Autocomplete
@@ -131,11 +140,18 @@ const Maps = ({ events, setNewEvent, mapCenter, setMapCenter }) => {
         {events.map((event) => (
           <CustomMarker
             key={event.id}
+            id={event.id}
             categories={event.categories}
             position={{ lat: event.latitude, lng: event.longitude }}
             title={event.name}
             description={event.description}
             enddate={event.enddate}
+            organizerId={event.organizerId}
+            initialIsParticipant={event.isParticipant}
+            handleJoinEvent={handleJoinEvent}
+            handleLeaveEvent={handleLeaveEvent}
+            handleDeleteEvent={handleDeleteEvent}
+            handleUpdateEvent={handleUpdateEvent}
           />
         ))}
 

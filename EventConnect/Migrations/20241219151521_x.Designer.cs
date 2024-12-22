@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventConnect.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20241219142447_ta")]
-    partial class ta
+    [Migration("20241219151521_x")]
+    partial class x
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

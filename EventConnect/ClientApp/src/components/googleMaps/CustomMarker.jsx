@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Marker, InfoWindow } from "@react-google-maps/api";
 import { imagesImports } from "../../utilities/imagesImports";
-
+import { jwtDecode } from "jwt-decode"; // Użyj nazwanego eksportu
 // Enum (obiekt mapujący kategorie na ikony)
 const CategoryIcons = {
   muzyka: imagesImports.MusicIcon, // Przykładowa ikona muzyki
@@ -18,22 +18,50 @@ const CustomMarker = ({
   categories = [],
   title,
   description,
-  enddate,
+  organizerId,
+  id,
+  initialIsParticipant,
+  handleJoinEvent,
+  handleLeaveEvent,
+  handleDeleteEvent, // Przekazana funkcja usuwania
+  handleUpdateEvent,
 }) => {
   const [isInfoBoxOpen, setInfoBoxOpen] = useState(false);
+  const [isParticipant, setIsParticipant] = useState(initialIsParticipant);
 
-  const handleClick = () => {
-    const userConfirmed = window.confirm(
-      `Do you really want to delete this event?`
-    );
-    if (userConfirmed) {
-      console.log("dsad");
-    } else {
-      console.log("dsad"); // Możesz dodać inną akcję dla przypadku "No"
+  const token = localStorage.getItem("authToken");
+  let userId = null;
+
+  if (token) {
+    try {
+      const decoded = jwtDecode(token);
+      const nameIdentifier =
+        decoded[
+          "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"
+        ];
+      userId = nameIdentifier;
+    } catch (error) {
+      console.error("Błąd podczas dekodowania tokena:", error);
     }
+  }
+
+  const isOrganizer = userId == organizerId;
+
+  const handleJoin = () => {
+    handleJoinEvent(id);
+    setIsParticipant(true);
   };
 
-  // Pobranie ikony na podstawie pierwszej kategorii lub domyślnej
+  const handleLeave = () => {
+    handleLeaveEvent(id);
+    setIsParticipant(false);
+  };
+
+  const handleDelete = async () => {
+    await handleDeleteEvent(id); // Wywołaj przekazaną funkcję
+    setInfoBoxOpen(false); // Zamknij InfoWindow po usunięciu
+  };
+
   const iconUrl =
     categories.length > 0
       ? getCategoryIcon(categories[0])
@@ -45,8 +73,8 @@ const CustomMarker = ({
         position={position}
         onClick={() => setInfoBoxOpen(true)}
         icon={{
-          url: iconUrl, // Dynamicznie ustawiona ikona
-          scaledSize: new window.google.maps.Size(40, 40), // Rozmiar ikony
+          url: iconUrl,
+          scaledSize: new window.google.maps.Size(40, 40),
         }}
       />
       {isInfoBoxOpen && (
@@ -63,32 +91,61 @@ const CustomMarker = ({
               {description}
             </p>
 
-            <button
-              style={{
-                backgroundColor: "#ff0000",
-                color: "#fff",
-                border: "none",
-                borderRadius: "5px",
-                padding: "5px 10px",
-                cursor: "pointer",
-              }}
-              onClick={handleClick}
-            >
-              Delete
-            </button>
-            <button
-              style={{
-                backgroundColor: "#00ff00",
-                color: "#fff",
-                border: "none",
-                borderRadius: "5px",
-                padding: "5px 10px",
-                cursor: "pointer",
-              }}
-              onClick={handleClick}
-            >
-              Update
-            </button>
+            {isOrganizer ? (
+              <>
+                <button
+                  style={{
+                    backgroundColor: "#ff0000",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "5px",
+                    padding: "5px 10px",
+                    cursor: "pointer",
+                    marginRight: "5px",
+                  }}
+                  onClick={() => {
+                    handleDeleteEvent(id);
+                  }}
+                >
+                  Delete
+                </button>
+              </>
+            ) : (
+              <>
+                {isParticipant ? (
+                  <button
+                    style={{
+                      backgroundColor: "#ff0000",
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: "5px",
+                      padding: "5px 10px",
+                      cursor: "pointer",
+                    }}
+                    onClick={handleLeave}
+                  >
+                    Leave
+                  </button>
+                ) : organizerId ? (
+                  <>
+                    {" "}
+                    <button
+                      style={{
+                        backgroundColor: "#00ff00",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: "5px",
+                        padding: "5px 10px",
+                        cursor: "pointer",
+                      }}
+                      onClick={handleJoin}
+                    >
+                      Join
+                    </button>
+                  </>
+                ) : null}
+              </>
+            )}
           </div>
         </InfoWindow>
       )}

@@ -20,6 +20,7 @@ public int OrganizerId { get; set; }
  public virtual ICollection<EventParticipant> Participants { get; set; } = new List<EventParticipant>();
 
     public virtual ICollection<string>? Categories { get; set; } = new List<string>();
+    public bool? IsParticipant { get; set; }
     
     // Zmienione: Dodano Latitude i Longitude
  

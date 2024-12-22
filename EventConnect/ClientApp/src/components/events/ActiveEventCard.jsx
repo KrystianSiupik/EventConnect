@@ -1,19 +1,41 @@
 import React, { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { Formik, Form, Field } from "formik";
-import CustomButton from "../CustomButton";
+import { jwtDecode } from "jwt-decode"; // Użyj nazwanego eksportu
 
 const ActiveEventCard = ({
   name,
   latitude,
   longitude,
   enddate,
+  organizerid,
   description,
   id,
   handleDeleteEvent,
   handleUpdateEvent,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
+
+  // Dekoduj token, aby uzyskać ID użytkownika
+  const token = localStorage.getItem("authToken");
+  let userId = null;
+
+  if (token) {
+    try {
+      const decoded = jwtDecode(token); // Dekoduj token
+
+      const nameIdentifier =
+        decoded[
+          "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"
+        ];
+      userId = nameIdentifier; // Załóżmy, że ID użytkownika jest przechowywane pod kluczem `id` w tokenie
+    } catch (error) {
+      console.error("Błąd podczas dekodowania tokena:", error);
+    }
+  }
+
+  const isOrganizer = userId == organizerid;
+
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: id.toString() });
 
@@ -45,27 +67,30 @@ const ActiveEventCard = ({
                   <p className="text-sm">{description}</p>
                 </div>
               </div>
-              <div className="mt-4 flex justify-center gap-2">
-                <button
-                  className="h-8 text-white cursor-pointer bg-red-700 px-2 py-1 rounded-md"
-                  onPointerDown={(e) => {
-                    e.stopPropagation();
-                    handleDeleteEvent(id);
-                  }}
-                >
-                  Delete
-                </button>
 
-                <button
-                  className="h-8 text-white cursor-pointer bg-green-700 px-2 py-1 rounded-md"
-                  onPointerDown={(e) => {
-                    e.stopPropagation();
-                    setIsEditing(true);
-                  }}
-                >
-                  Update
-                </button>
-              </div>
+              {isOrganizer && ( // Renderuj przyciski tylko dla organizatora
+                <div className="mt-4 flex justify-center gap-2">
+                  <button
+                    className="h-8 text-white cursor-pointer bg-red-700 px-2 py-1 rounded-md"
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                      handleDeleteEvent(id);
+                    }}
+                  >
+                    Delete
+                  </button>
+
+                  <button
+                    className="h-8 text-white cursor-pointer bg-green-700 px-2 py-1 rounded-md"
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                      setIsEditing(true);
+                    }}
+                  >
+                    Update
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </>

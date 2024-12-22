@@ -67,10 +67,12 @@ const Hero = () => {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
+
+
   return (
     <div className=" flex flex-col justify-center items-center text-center h-[calc(100vh-12rem)] px-4 py-6">
       <div
-        className=" sm:text-[2rem] md:text-[4rem] 2xl:text-[10rem]  text-white font-semibold leading-tight hero-title mb-[6rem]
+        className=" sm:text-[2rem] md:text-[4rem] 2xl:text-[8rem]  text-white font-semibold leading-tight hero-title mb-[6rem]
       "
       >
         CREATE EVENTS
