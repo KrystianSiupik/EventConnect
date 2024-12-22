@@ -13,7 +13,7 @@ const Home = () => {
     <>
       <div
         style={{ backgroundImage: `url(${imagesImports.HeroImage})` }}
-        className="bg-cover bg-center h-screen "
+        className="bg-cover bg-center h-screen w-full"
       >
         <Navbar />
         <Hero />
