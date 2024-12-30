@@ -63,11 +63,11 @@ namespace EventConnect.Migrations
                     b.Property<int?>("GroupId")
                         .HasColumnType("int");
 
-                    b.Property<float>("Latitude")
-                        .HasColumnType("real");
+                    b.Property<decimal>("Latitude")
+                        .HasColumnType("decimal(18, 6)");
 
-                    b.Property<float>("Longitude")
-                        .HasColumnType("real");
+                    b.Property<decimal>("Longitude")
+                        .HasColumnType("decimal(18, 6)");
 
                     b.Property<long>("MaxAttendance")
                         .HasColumnType("bigint");

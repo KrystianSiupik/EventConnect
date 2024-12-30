@@ -2,9 +2,11 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CustomButton from "./CustomButton";
 import { imagesImports } from "../utilities/imagesImports";
+import isTokenExpired from "../utilities/isTokenExpired";
 
 const Navbar = () => {
-  const isLogged = localStorage.getItem("authToken");
+  const token = localStorage.getItem("authToken");
+  const isLogged = token && !isTokenExpired(token);
   const navigate = useNavigate();
 
   // Stan do kontrolowania widoczności rozwijanej listy
@@ -27,7 +29,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="flex justify-between w-full items-center p-4 text-white max-h-[6rem]">
+    <nav className="flex justify-between w-full items-center p-4 text-white max-h-[6rem] ">
       <ul className="flex flex-row items-center gap-4 cursor-pointer">
         <li className="hover:text-gray-200" onClick={goToHome}>
           <h3>
@@ -37,9 +39,12 @@ const Navbar = () => {
         <li className="hover:text-gray-200" onClick={goToHome}>
           Home
         </li>
-        <li className="hover:text-gray-200" onClick={goToEvents}>
-          Events
-        </li>
+        {isLogged && (
+          <li className="hover:text-gray-200" onClick={goToEvents}>
+            {" "}
+            Events{" "}
+          </li>
+        )}
       </ul>
       <ul className="flex flex-row items-center gap-4 cursor-pointer">
         <li className="hover:text-gray-200" onClick={goToSupport}>
@@ -56,7 +61,7 @@ const Navbar = () => {
               />
               {/* Rozwijane menu z opcjami Profile i Logout */}
               {isDropdownOpen && (
-                <div className="absolute top-[100%] right-0 mt-2 bg-white text-black rounded-lg shadow-lg p-2">
+                <div className="absolute top-[100%] right-0 mt-2 bg-white text-black rounded-lg shadow-lg p-2 z-2">
                   <ul>
                     <li
                       className="cursor-pointer p-2 hover:bg-gray-200"
