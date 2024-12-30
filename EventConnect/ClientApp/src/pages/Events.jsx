@@ -251,7 +251,7 @@ const Events = () => {
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log(response.data), setEvents(response.data.$values); // Ustawienie danych
+        console.log(response.data); setEvents(response.data.$values); // Ustawienie danych
     } catch (error) {
       console.error("Błąd podczas pobierania filtrowanych wydarzeń:", error);
     } finally {
