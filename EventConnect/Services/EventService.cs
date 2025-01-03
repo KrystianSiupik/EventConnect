@@ -105,6 +105,7 @@ namespace EventConnect.Services
 			var userId = _userContextService.GetUserId;
 
 			var events = await _dbContext.Events
+				.Where(e => DateTime.Compare(e.EndDate.Value, DateTime.Now) > 0 && e.Status != EventStatus.Finished)
 				.Include(e => e.Organizer)
 				.Include(e => e.Participants)
 				.Include(e => e.Categories)
