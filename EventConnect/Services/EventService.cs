@@ -83,6 +83,7 @@ namespace EventConnect.Services
 		public Task JoinEvent(int eventId);
 		public Task LeaveEvent(int eventId);
 		public Task<List<EventDto>> GetEventsByUser(string? role);
+		public Task<(double pAttended, int pCreated)> GetEventPoints();
 	}
 
 	public class EventService : IEventService
@@ -474,7 +475,7 @@ namespace EventConnect.Services
 			int checkOnlyOrganizedEvents = string.Compare("organizer", role, StringComparison.OrdinalIgnoreCase);
 
 			var AttendedEvents = _dbContext.Events
-				.Where(e => e.Participants.Any(ep => ep.UserId == uid))
+				.Where(e => e.Participants.Any(ep => ep.UserId == uid && ep.Status == ParticipationStatus.Confirmed))
 				//Include necessary info
 				.Include(e => e.Organizer)
 				.Include(e => e.Participants)
@@ -516,6 +517,24 @@ namespace EventConnect.Services
 					.Select(EventProjection.MapToEventDto)
 					.ToList();
 			}
+		}
+		public async Task<(double pAttended, int pCreated)> GetEventPoints()
+		{
+            // Points = nAttendedEvents / 3 + nTotalAttendeesOfOrganizedEvents
+
+            var uid = _userContextService.GetUserId;
+
+			var nAttendedEvents = await _dbContext.Events
+				.Where(e => e.Participants.Any(p => p.UserId == uid && p.Status == ParticipationStatus.Confirmed))
+				.CountAsync();
+
+            var nTotalAttendeesOfOrganizedEvents = await _dbContext.Events
+				.Where(e => e.OrganizerId == uid)
+				.Include(e => e.Participants)
+				.SelectMany(e => e.Participants) // Flatten into a single sequence
+				.CountAsync();
+
+			return (Math.Round(nAttendedEvents / 3f, 2), nTotalAttendeesOfOrganizedEvents);
 		}
 	}
 }

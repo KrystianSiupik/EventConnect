@@ -10,8 +10,6 @@ using Microsoft.IdentityModel.Tokens;
 using EventConnect.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using EventConnect.Entities;
-
 
 namespace EventConnect.Controllers
 {
@@ -214,6 +212,23 @@ namespace EventConnect.Controllers
 			await _eventService.JoinEvent(id);
 
 			return Ok("Successfully joined the event.");
+		}
+
+		// .../api/events/my-points
+		[Authorize]
+		[HttpGet("my-points")]
+		public async Task<IActionResult> GetEventPoints()
+		{
+            var (pointsFromAttended, pointsFromCreated) = await _eventService.GetEventPoints();
+
+			// Anonymous class (for labels)
+			var points = new { 
+				Sum = pointsFromAttended + pointsFromCreated, 
+				Points_from_attended_events = pointsFromAttended, 
+				Points_From_created_events = pointsFromCreated 
+			};
+
+            return Ok(points);
 		}
 	}
 }
