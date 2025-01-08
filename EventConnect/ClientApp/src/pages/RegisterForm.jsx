@@ -4,7 +4,8 @@ import * as yup from "yup";
 import CustomButton from "../components/CustomButton";
 import { imagesImports } from "../utilities/imagesImports";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+//import axios from "axios";
+import axiosInstance from '../api/axiosInstance';
 
 const RegisterForm = () => {
     const navigate = useNavigate();
@@ -47,7 +48,7 @@ const RegisterForm = () => {
 
     const onSubmit = (values) => {
         console.log("Form data", values);
-        axios
+        axiosInstance
             .post("https://localhost:7127/api/account/register", values)
             .then((response) => {
                 alert(response.data); // Wyswietl komunikat z odpowiedzi serwera

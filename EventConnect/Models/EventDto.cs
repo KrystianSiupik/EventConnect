@@ -3,7 +3,6 @@ using EventConnect.DTOs;
 
 public class EventDto
 {
-
     public int Id { get; set; }
     public string Name { get; set; }
     public string? Description { get; set; }
@@ -12,13 +11,11 @@ public class EventDto
     public DateTime? EndDate { get; set; }
     public float Latitude { get; set; }
 	public float Longitude { get; set; }
-
     public Event_OrganizerDto Organizer { get; set; }
     public GroupDto? Group { get; set; }
-
     public virtual ICollection<int>? Attendees { get; set; } = new List<int>();
     public virtual ICollection<string>? Categories { get; set; } = new List<string>();
-
+    public bool? IsParticipant { get; set; }
 }
 
 public class Event_OrganizerDto

@@ -143,14 +143,14 @@ namespace EventConnect.Controllers
             return NoContent(); // Deleted
         }
 
-		/*[HttpGet]
+        [HttpGet("filteredEvents")]
         public async Task<IActionResult> GetEvents([FromQuery] EventFilterDto filter)
         {
             var events = await _eventService.GetFilteredEvents(filter);
             return Ok(events);
-        }*/
+        }
 
-		[Authorize]
+        [Authorize]
 		[HttpGet("countByMonth")]
 		public async Task<ActionResult<List<int>>> GetEventsCountByMonth([FromQuery] int year)
 		{
@@ -177,6 +177,23 @@ namespace EventConnect.Controllers
 			await _eventService.JoinEvent(id);
 
 			return Ok("Successfully joined the event.");
+		}
+
+		[HttpGet("userEvents")]
+		public async Task<IActionResult> GetUserEvents()
+		{
+			var userEvents = await _eventService.GetEventsByUser();
+
+			return Ok(userEvents);
+		}
+
+
+        [HttpPost("leave/{id}")]
+        public async Task<IActionResult> LeaveEvent([FromRoute] int id)
+		{
+			await _eventService.LeaveEvent(id);
+
+			return Ok("Successfully left the event.");
 		}
 	}
 }

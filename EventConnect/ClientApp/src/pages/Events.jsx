@@ -6,7 +6,8 @@ import {
 } from "@dnd-kit/sortable";
 import { arrayMove } from "@dnd-kit/sortable";
 import ActiveEventCard from "../components/events/ActiveEventCard";
-import axios from "axios"; // Dodaj axios do komunikacji z API
+import axiosInstance from '../api/axiosInstance';
+//import axios from "axios";
 import UserInformationForm from "../components/FirstLoginForm/UserInformationForm";
 
 const Events = () => {
@@ -98,7 +99,7 @@ const Events = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.post(
+      const response = await axiosInstance.post(
         "https://localhost:7127/api/events/create",
         newEvent
       );
@@ -123,7 +124,7 @@ const Events = () => {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await axios.get("https://localhost:7127/api/events");
+        const response = await axiosInstance.get("https://localhost:7127/api/events");
         setEvents(response.data);
       } catch (error) {
         console.error("Błąd podczas pobierania wydarzeń:", error);

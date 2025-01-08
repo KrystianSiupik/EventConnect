@@ -86,7 +86,7 @@ public class AppDbContext : DbContext
 	        .WithMany(e => e.Participants)
 	        .HasForeignKey(ep => ep.EventId);
 
-        modelBuilder.Entity<EventParticipant>()
+		modelBuilder.Entity<EventParticipant>()
 	        .HasOne(ep => ep.User) // Relacja z User
 	        .WithMany(u => u.Events)
 	        .HasForeignKey(ep => ep.UserId);

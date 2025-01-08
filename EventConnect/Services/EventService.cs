@@ -15,6 +15,7 @@ using EventConnect.Models;
 using EventConnect.Projections;
 using Microsoft.AspNetCore.Authorization;
 using EventConnect.DTOs;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Data.SqlClient;
 
 namespace EventConnect.Projections
@@ -80,6 +81,8 @@ namespace EventConnect.Services
         public Task<bool> DeleteEvent(int id);
         public Task<List<int>> GetMonthlyEventCountsAsync(int year);
         public Task JoinEvent(int eventId);
+        public Task LeaveEvent(int eventId);
+		public Task<List<EventDto>> GetEventsByUser();
     }
 
     public class EventService : IEventService
@@ -97,34 +100,45 @@ namespace EventConnect.Services
 	        _emailService = emailService;
         }
 
-        public async Task<List<EventDto>> GetEvents()
-        {
-            var events = await _dbContext.Events
-                .Include(e => e.Organizer)
-                .Include(e => e.Participants)
-                    .ThenInclude(ep => ep.User)
-                .Include(e => e.Categories)
-                .Include(e => e.Group)
-                    .ThenInclude(g => g.UserGroups)
-                .ToListAsync();
+		public async Task<List<EventDto>> GetEvents()
+		{
+			var userId = _userContextService.GetUserId;
 
-            // Authorization
-            List<EventDto> eventsDto = new();
-            foreach (var eventSingle in events)
-            {
-                var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read)).Result;
+			var events = await _dbContext.Events
+				.Include(e => e.Organizer)
+				.Include(e => e.Participants)
+				.ThenInclude(ep => ep.User)
+				.Include(e => e.Categories)
+				.Include(e => e.Group)
+				.ThenInclude(g => g.UserGroups)
+				.ToListAsync();
 
-                if (authorizationResult.Succeeded)
-                {
-                    eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
-                }
-            }
+			// Authorization
+			List<EventDto> eventsDto = new();
+			foreach (var eventSingle in events)
+			{
+				var authorizationResult = await _authorizationService.AuthorizeAsync(
+					_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read)
+				);
 
-            return eventsDto;
-        }
+				if (authorizationResult.Succeeded)
+				{
+					// Check if the user is a participant
+					bool isParticipant = eventSingle.Participants.Any(p => p.UserId == userId);
+
+					// Map to DTO and include isParticipant flag
+					var eventDto = Projections.EventProjection.MapToEventDto(eventSingle);
+					eventDto.IsParticipant = isParticipant;
+
+					eventsDto.Add(eventDto);
+				}
+			}
+
+			return eventsDto;
+		}
 
 
-        public async Task<List<EventDto>> GetEvents(int month, int year)
+		public async Task<List<EventDto>> GetEvents(int month, int year)
         {
 			var events = await _dbContext.Events
 				.Where(e => e.StartDate.HasValue &&
@@ -152,7 +166,6 @@ namespace EventConnect.Services
 
             return eventsDto;
         }
-
 
 		public async Task<List<EventDto>> GetEventHistory(int id, string? role)
 		{
@@ -313,53 +326,72 @@ namespace EventConnect.Services
                 throw new UnauthorizedAccessException(authorizationResult.Failure.FailureReasons.First().Message);
             }
 
-            _dbContext.Events.Remove(eventItem);
+            var participants = _dbContext.EventParticipant.Where(ep => ep.EventId == id);
+            _dbContext.EventParticipant.RemoveRange(participants);
+
+			_dbContext.Events.Remove(eventItem);
             await _dbContext.SaveChangesAsync();
             return true;
         }
 
-        public async Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter)
-        {
-            var query = _dbContext.Events
-                .Include(e => e.Participants)
-                    .ThenInclude(ep => ep.User)
-                .Include(e => e.Categories)
-                .AsQueryable();
+		public async Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter)
+		{
+			var query = _dbContext.Events
+				.AsNoTracking()
+				.Include(e => e.Participants)
+					.ThenInclude(ep => ep.User)
+				.Include(e => e.Categories)
+				.Include(e => e.Organizer)
+				.Include(e => e.Group)
+					.ThenInclude(g => g.UserGroups)
+				.AsQueryable();
 
-            if (!string.IsNullOrEmpty(filter.SearchPhrase))
-            {
-                query = query.Where(e => e.Name.ToLower().Contains(filter.SearchPhrase.ToLower()) ||
-                                        e.Description.ToLower().Contains(filter.SearchPhrase.ToLower()));
-            }
 
-            if (filter.Categories != null && filter.Categories.Any())
-            {
-                query = query.Where(e => e.Categories.Any(c => filter.Categories.Contains(c.Name)));
-            }
+			if (!string.IsNullOrEmpty(filter.SearchPhrase))
+			{
+				query = query.Where(e => e.Name.ToLower().Contains(filter.SearchPhrase.ToLower()) ||
+				                         (e.Description != null && e.Description.ToLower().Contains(filter.SearchPhrase.ToLower())));
+			}
 
-            if (filter.StartDate.HasValue)
-            {
-                query = query.Where(e => e.StartDate >= filter.StartDate.Value);
-            }
-            if (filter.EndDate.HasValue)
-            {
-                query = query.Where(e => e.EndDate <= filter.EndDate.Value);
-            }
+			if (filter.Categories != null && filter.Categories.Any())
+			{
+				query = query.Where(e => e.Categories.Any(c => filter.Categories.Contains(c.Name)));
+			}
 
-            // Authorization
-            List<EventDto> eventsDto = new();
-            foreach (var eventSingle in query)
-            {
-                var authorizationResult = _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read)).Result;
+			if (filter.StartDate.HasValue)
+			{
+				query = query.Where(e => e.StartDate >= filter.StartDate);
+			}
 
-                if (authorizationResult.Succeeded)
-                {
-                    eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
-                }
-            }
+			if (filter.EndDate.HasValue)
+			{
+				query = query.Where(e => e.EndDate <= filter.EndDate);
+			}
 
-            return eventsDto;
-        }
+			var events = await query.ToListAsync();
+
+			
+
+			List<EventDto> eventsDto = new();
+			foreach (var eventSingle in events)
+			{
+				if (eventSingle == null)
+				{
+					continue; 
+				}
+
+				var authorizationResult = await _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read));
+				if (authorizationResult.Succeeded)
+				{
+					eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
+				}
+			}
+
+			return eventsDto; 
+		}
+
+
+
 
 
 		public async Task<List<int>> GetMonthlyEventCountsAsync(int year)
@@ -421,5 +453,34 @@ namespace EventConnect.Services
 			_dbContext.EventParticipant.Add(participant);
 			await _dbContext.SaveChangesAsync();
 		}
+
+        public async Task LeaveEvent(int eventId)
+		{
+			var userId = _userContextService.GetUserId;
+
+			var participant = await _dbContext.EventParticipant.FirstOrDefaultAsync(ep => ep.EventId == eventId && ep.UserId == userId);
+			if (participant == null)
+				throw new NotFoundException("You are not a participant of this event");
+
+			_dbContext.EventParticipant.Remove(participant);
+			await _dbContext.SaveChangesAsync();
+		}
+
+		public async Task<List<EventDto>> GetEventsByUser()
+		{
+			
+			var uid = _userContextService.GetUserId;
+
+			// Pobierz wydarzenia, w których uczestniczy użytkownik
+			var userEvents = await _dbContext.EventParticipant
+				.Where(ep => ep.UserId == uid) 
+				.Include(ep => ep.Event) 
+				.Select(ep => ep.Event) 
+				.ToListAsync();
+
+			// Mapuj wydarzenia na DTO
+			return userEvents.Select(EventProjection.MapToEventDto).ToList();
+		}
+
 	}
 }

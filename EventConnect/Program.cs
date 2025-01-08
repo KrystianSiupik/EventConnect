@@ -14,6 +14,7 @@ using EventConnect.Controllers.Authorization;
 using EventConnect.Middleware;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using AuthorizationMiddleware = EventConnect.Middleware.AuthorizationMiddleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -100,6 +101,7 @@ app.UseMiddleware<ErrorHandlingMiddleware>();
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+//app.UseMiddleware<AuthorizationMiddleware>();
 app.UseRouting();
 
 // Enable CORS policy
