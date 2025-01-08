@@ -63,7 +63,11 @@ public class AppDbContext : DbContext
 
             entity
                 .Property(e => e.Status)
-                .HasDefaultValue(EventStatus.Pending);
+                .HasComputedColumnSql("CASE " +
+                                      "WHEN EndDate < GETDATE() THEN 2 " +
+                                      "WHEN StartDate <= GETDATE() THEN 1 " +
+                                      "ELSE 0 " +
+                                      "END");
         });
 
 
