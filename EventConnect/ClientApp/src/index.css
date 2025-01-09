@@ -45,3 +45,15 @@
   filter: blur(10px); /* Dodanie rozmycia */
   border-radius: 0.5rem; /* Opcjonalne zaokrąglenie */
 }
+
+.active-card-gradient {
+  background: rgb(0, 0, 0);
+  background: linear-gradient(
+    45deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(45, 45, 45, 1) 30%,
+    rgba(45, 45, 45, 1) 50%,
+    rgba(45, 45, 45, 1) 70%,
+    rgba(0, 0, 0, 1) 100%
+  );
+}

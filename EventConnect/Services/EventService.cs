@@ -344,61 +344,61 @@ _dbContext.EventParticipant.RemoveRange(participants);
             return true;
         }
 
-        public async Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter)
-		{
-			var query = _dbContext.Events
-				.AsNoTracking()
-				.Include(e => e.Participants)
-					.ThenInclude(ep => ep.User)
-				.Include(e => e.Categories)
-				.Include(e => e.Organizer)
-				.Include(e => e.Group)
-					.ThenInclude(g => g.UserGroups)
-				.AsQueryable();
-		
-		
-			if (!string.IsNullOrEmpty(filter.SearchPhrase))
-			{
-				query = query.Where(e => e.Name.ToLower().Contains(filter.SearchPhrase.ToLower()) ||
-				                         (e.Description != null && e.Description.ToLower().Contains(filter.SearchPhrase.ToLower())));
-			}
-		
-			if (filter.Categories != null && filter.Categories.Any())
-			{
-				query = query.Where(e => e.Categories.Any(c => filter.Categories.Contains(c.Name)));
-			}
-		
-			if (filter.StartDate.HasValue)
-			{
-				query = query.Where(e => e.StartDate >= filter.StartDate);
-			}
-		
-			if (filter.EndDate.HasValue)
-			{
-				query = query.Where(e => e.EndDate <= filter.EndDate);
-			}
-		
-			var events = await query.ToListAsync();
-		
-			
-		
-			List<EventDto> eventsDto = new();
-			foreach (var eventSingle in events)
-			{
-				if (eventSingle == null)
-				{
-					continue; 
-				}
-		
-				var authorizationResult = await _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read));
-				if (authorizationResult.Succeeded)
-				{
-					eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
-				}
-			}
-		
-			return eventsDto;
-		}
+      public async Task<List<EventDto>> GetFilteredEvents(EventFilterDto filter)
+{
+    var query = _dbContext.Events
+        .AsNoTracking()
+        .Include(e => e.Participants)
+            .ThenInclude(ep => ep.User)
+        .Include(e => e.Categories)
+        .Include(e => e.Organizer)
+        .Include(e => e.Group)
+            .ThenInclude(g => g.UserGroups)
+        .AsQueryable();
+
+
+    if (!string.IsNullOrEmpty(filter.SearchPhrase))
+    {
+        query = query.Where(e => e.Name.ToLower().Contains(filter.SearchPhrase.ToLower()) ||
+                                 (e.Description != null && e.Description.ToLower().Contains(filter.SearchPhrase.ToLower())));
+    }
+
+    if (filter.Categories != null && filter.Categories.Any())
+    {
+        query = query.Where(e => e.Categories.Any(c => filter.Categories.Contains(c.Name)));
+    }
+
+    if (filter.StartDate.HasValue)
+    {
+        query = query.Where(e => e.StartDate >= filter.StartDate);
+    }
+
+    if (filter.EndDate.HasValue)
+    {
+        query = query.Where(e => e.EndDate <= filter.EndDate);
+    }
+
+    var events = await query.ToListAsync();
+
+
+
+    List<EventDto> eventsDto = new();
+    foreach (var eventSingle in events)
+    {
+        if (eventSingle == null)
+        {
+            continue; 
+        }
+
+        var authorizationResult = await _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read));
+        if (authorizationResult.Succeeded)
+        {
+            eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
+        }
+    }
+
+    return eventsDto; 
+}
 
 
 		public async Task<List<int>> GetMonthlyEventCountsAsync(int year)

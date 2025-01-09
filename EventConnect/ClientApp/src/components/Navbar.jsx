@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import CustomButton from "./CustomButton";
 import { imagesImports } from "../utilities/imagesImports";
 import isTokenExpired from "../utilities/isTokenExpired";
+import hasRole from "../utilities/authService";
+// Przykład importu ikony powiadomienia
 
 const Navbar = () => {
   const token = localStorage.getItem("authToken");
@@ -11,6 +13,13 @@ const Navbar = () => {
 
   // Stan do kontrolowania widoczności rozwijanej listy
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isUserAdmin, setIsUserAdmin] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem("authToken");
+    const adminStatus = hasRole(token, "admin"); // Sprawdź, czy użytkownik jest adminem
+    setIsUserAdmin(adminStatus);
+  }, []);
 
   const goToHome = () => navigate("/");
   const goToEvents = () => navigate("/events");
@@ -23,6 +32,8 @@ const Navbar = () => {
     navigate("/login");
     localStorage.removeItem("authToken");
   };
+
+  const goToEmailBox = () => navigate("/emailbox");
 
   const toggleDropdown = () => {
     setIsDropdownOpen(!isDropdownOpen); // Przełącza stan rozwijanego menu
@@ -47,9 +58,19 @@ const Navbar = () => {
         )}
       </ul>
       <ul className="flex flex-row items-center gap-4 cursor-pointer">
-        <li className="hover:text-gray-200" onClick={goToSupport}>
-          Support
-        </li>
+        {isUserAdmin ? (
+          <li className="hover:text-gray-200" onClick={goToEmailBox}>
+            <img
+              src={imagesImports.Message} // Ścieżka do ikony powiadomienia
+              alt="Notification"
+              className="w-[1.5rem] h-[1.5rem] ml-2 " // Dostosowanie rozmiaru ikony
+            />
+          </li>
+        ) : (
+          <li className="hover:text-gray-200" onClick={goToSupport}>
+            Support
+          </li>
+        )}
         <li>
           {isLogged ? (
             <div className="relative">

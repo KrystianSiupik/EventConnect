@@ -84,6 +84,10 @@ builder.Services.AddHttpContextAccessor();
 // Dodaj rejestrację IUserService
 builder.Services.AddScoped<IUserService, UserService>();
 
+//Dodanie seriwsu recpatcha
+builder.Services.AddSingleton<RecaptchaService>();
+
+
 // Dodaj konfigurację z pliku appsettings.json
 builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
 

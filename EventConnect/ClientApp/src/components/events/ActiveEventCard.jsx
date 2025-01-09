@@ -7,6 +7,7 @@ const ActiveEventCard = ({
   name,
   latitude,
   longitude,
+  startdate,
   enddate,
   organizerid,
   description,
@@ -46,32 +47,61 @@ const ActiveEventCard = ({
     transition,
   };
 
+  const getStreetViewUrl = (latitude, longitude) => {
+    const apiKey = process.env.REACT_APP_GOOGLE_MAPS_API_KEY; // Dodaj swój klucz API w .env
+    const size = "600x400"; // Rozmiar obrazka (np. 600x300)
+    return `https://maps.googleapis.com/maps/api/streetview?size=${size}&location=${latitude},${longitude}&key=${apiKey}`;
+  };
+
   return (
     <div
       ref={setNodeRef}
       style={style}
       {...attributes}
       {...listeners}
-      className="flex flex-col w-[24rem] h-[32rem] bg-[#3b3b3b] p-4 rounded-lg border-[#3b3b3b] border-2  text-white"
+      className="flex flex-col w-[24rem] active-card-gradient  rounded-lg border-[#444444] border-2 text-white shadow-lg transition-all transform hover:scale-105"
     >
       {!isEditing ? (
         <>
-          <div className="flex flex-col justify-between items-center mb-4">
-            <div className="w-full h-[10rem]">blble</div>
+          <div className="flex flex-col justify-between items-center">
+            <div className="w-full h-full rounded-lg overflow-hidden">
+              {latitude && longitude ? (
+                <img
+                  src={getStreetViewUrl(latitude, longitude)}
+                  alt="Street View"
+                  className="w-full h-full object-cover rounded-lg shadow-md"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gray-700 text-white rounded-md">
+                  No image available
+                </div>
+              )}
+            </div>
 
-            <div className="w-full">
-              <h2 className="text-lg font-bold">{name}</h2>
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between w-full">
-                  <h2 className="font-semibold">Description:</h2>
-                  <p className="text-sm">{description}</p>
+            <div className="w-full h-full flex flex-col justify-between p-4">
+              <div className="">
+                <h2 className="text-xl font-bold text-center">{name}</h2>
+
+                <div className="flex items-center gap-4 w-full mt-4">
+                  <h2 className="text-sm">Description:</h2>
+                  <p className="text-sm text-gray-400">{description}</p>
+                </div>
+
+                <div className="flex items-center gap-4 w-full mt-4">
+                  <h2 className="text-sm">start date:</h2>
+                  <p className="text-sm text-gray-400">{startdate}</p>
+                </div>
+
+                <div className="flex items-center gap-4 w-full mt-4">
+                  <h2 className="text-sm">end date:</h2>
+                  <p className="text-sm text-gray-400">{enddate}</p>
                 </div>
               </div>
 
-              {isOrganizer && ( // Renderuj przyciski tylko dla organizatora
-                <div className="mt-4 flex justify-center gap-2">
+              {isOrganizer && (
+                <div className="mt-4 flex justify-center gap-4">
                   <button
-                    className="h-8 text-white cursor-pointer bg-red-700 px-2 py-1 rounded-md"
+                    className="h-10 w-24 bg-red-700 text-white rounded-md shadow-md transition duration-200 hover:bg-red-600"
                     onPointerDown={(e) => {
                       e.stopPropagation();
                       handleDeleteEvent(id);
@@ -81,7 +111,7 @@ const ActiveEventCard = ({
                   </button>
 
                   <button
-                    className="h-8 text-white cursor-pointer bg-green-700 px-2 py-1 rounded-md"
+                    className="h-10 w-24 bg-green-700 text-white rounded-md shadow-md transition duration-200 hover:bg-green-600"
                     onPointerDown={(e) => {
                       e.stopPropagation();
                       setIsEditing(true);
@@ -97,16 +127,16 @@ const ActiveEventCard = ({
       ) : (
         <Formik
           initialValues={{
-            name,
-            description,
+            name: name,
+            description: description,
           }}
           onSubmit={(values) => {
             handleUpdateEvent(id, { ...values });
             setIsEditing(false);
           }}
         >
-          {() => (
-            <Form className="flex flex-col gap-2">
+          {({ values, handleChange }) => (
+            <Form className="flex flex-col gap-4 p-4">
               <div className="flex flex-col gap-1">
                 <label className="font-semibold text-sm" htmlFor="name">
                   Name:
@@ -114,7 +144,9 @@ const ActiveEventCard = ({
                 <Field
                   id="name"
                   name="name"
-                  className="text-black px-2 py-1 rounded-md"
+                  value={values.name}
+                  onChange={handleChange}
+                  className="text-black px-3 py-2 rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div className="flex flex-col gap-1">
@@ -124,22 +156,24 @@ const ActiveEventCard = ({
                 <Field
                   id="description"
                   name="description"
-                  className="text-black px-2 py-1 rounded-md"
+                  value={values.description}
+                  onChange={handleChange}
+                  className="text-black px-3 py-2 rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
-              <div className="mt-4 flex justify-center gap-2">
+              <div className="mt-4 flex justify-center gap-4">
                 <button
                   type="button"
-                  className="h-8 text-white cursor-pointer bg-gray-700 px-2 py-1 rounded-md"
-                  onClick={() => setIsEditing(false)}
+                  className="h-10 w-24 bg-gray-700 text-white rounded-md shadow-md transition duration-200 hover:bg-gray-600"
+                  onPointerDown={() => setIsEditing(false)}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-8 text-white cursor-pointer bg-blue-700 px-2 py-1 rounded-md"
+                  className="h-10 w-24 bg-blue-700 text-white rounded-md shadow-md transition duration-200 hover:bg-blue-600"
                 >
-                  Send
+                  Save
                 </button>
               </div>
             </Form>
