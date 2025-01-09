@@ -47,6 +47,7 @@ const RegisterForm = () => {
 
   const onSubmit = (values) => {
     console.log("Form data", values);
+
     axiosInstance
       .post("https://localhost:7127/api/account/register", values)
       .then((response) => {

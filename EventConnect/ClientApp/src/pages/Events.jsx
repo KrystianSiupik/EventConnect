@@ -197,6 +197,7 @@ const Events = () => {
   const handleLeaveEvent = async (id) => {
     const token = localStorage.getItem("authToken");
     try {
+
       await axiosInstance.post(`https://localhost:7127/api/events/leave/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -237,33 +238,13 @@ const Events = () => {
     }
   };
 
- /* const fetchFilteredEvents = async (filters) => {
-    try {
-      const token = localStorage.getItem("authToken");
-
-      // Budowanie URL z filtrami
-      const params = new URLSearchParams(filters).toString();
-      console.log(params);
-      const url = `https://localhost:7127/api/events?${params}`;
-
-      const response = await axios.get(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-        console.log(response.data); setEvents(response.data.$values); // Ustawienie danych
-    } catch (error) {
-      console.error("Błąd podczas pobierania filtrowanych wydarzeń:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };*/
 
   // Fetching events on load
   useEffect(() => {
     const fetchEvents = async () => {
       try {
         const token = localStorage.getItem("authToken");
+
         const response = await axiosInstance.get("https://localhost:7127/api/events", {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -282,10 +263,11 @@ const Events = () => {
     fetchEvents();
   }, []);
 
-/*  useEffect(() => {
+
+  useEffect(() => {
     const filters = { searchPhrase, categories, startDate, endDate };
     fetchFilteredEvents(filters);
-  }, [searchPhrase, categories, startDate, endDate]);*/
+  }, [searchPhrase, categories, startDate, endDate]);
 
     const fetchFilteredEvents = async () => {
         const token = localStorage.getItem("authToken");
@@ -302,9 +284,7 @@ const Events = () => {
         }
     };
 
-    useEffect(() => {
-        fetchFilteredEvents();
-    }, []);
+    
 
   return (
     <div className="bg-black w-full h-full">

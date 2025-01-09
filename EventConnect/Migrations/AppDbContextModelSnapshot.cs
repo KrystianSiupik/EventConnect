@@ -63,11 +63,11 @@ namespace EventConnect.Migrations
                     b.Property<int?>("GroupId")
                         .HasColumnType("int");
 
-                    b.Property<float>("Latitude")
-                        .HasColumnType("real");
+                    b.Property<decimal>("Latitude")
+                        .HasColumnType("decimal(18, 6)");
 
-                    b.Property<float>("Longitude")
-                        .HasColumnType("real");
+                    b.Property<decimal>("Longitude")
+                        .HasColumnType("decimal(18, 6)");
 
                     b.Property<long>("MaxAttendance")
                         .HasColumnType("bigint");
@@ -83,9 +83,9 @@ namespace EventConnect.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
-                        .ValueGeneratedOnAdd()
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("int")
-                        .HasDefaultValue(0);
+                        .HasComputedColumnSql("CASE WHEN EndDate < GETDATE() THEN 2 WHEN StartDate <= GETDATE() THEN 1 ELSE 0 END");
 
                     b.HasKey("Id");
 
@@ -119,11 +119,17 @@ namespace EventConnect.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("JoinedAt")
+                    b.Property<DateTime?>("InvitedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("JoinedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<string>("Token")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("EventId", "UserId");
 

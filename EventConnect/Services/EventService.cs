@@ -374,7 +374,7 @@ namespace EventConnect.Services
 			{
 				if (eventSingle == null)
 				{
-					continue;
+					continue; 
 				}
 		
 				var authorizationResult = await _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read));
