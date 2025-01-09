@@ -1,5 +1,6 @@
 ﻿using EventConnect.Entities;
 using EventConnect.Models;
+using EventConnect.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -12,11 +13,13 @@ public class MessageController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly RecaptchaService _recaptchaService;
+    private readonly IEmailService _emailService;
 
-    public MessageController(AppDbContext context, RecaptchaService recaptchaService)
+    public MessageController(AppDbContext context, RecaptchaService recaptchaService, IEmailService emailService)
     {
         _context = context;
         _recaptchaService = recaptchaService;
+        _emailService = emailService;
     }
 
     // Endpoint do wysyłania wiadomości
@@ -103,5 +106,30 @@ public class MessageController : ControllerBase
 
         return Ok("Messages deleted successfully.");
     }
+    // Endpoint do wysyłania odpowiedzi na wiadomości
+    [HttpPost("respond")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> RespondToMessage([FromBody] MessageDto messageDto)
+    {
+        if (messageDto == null || messageDto.Id == 0 || string.IsNullOrEmpty(messageDto.Response))
+        {
+            return BadRequest("Invalid message data.");
+        }
 
+        var message = await _context.Messages.FindAsync(messageDto.Id);
+        if (message == null)
+        {
+            return NotFound("Message not found.");
+        }
+
+        message.Response = messageDto.Response;
+        await _context.SaveChangesAsync();
+
+        // Wysyłanie odpowiedzi e-mailem
+        var subject = "Odpowiedź na pytanie do administracji EventConnect";
+        var body = $"<p>{messageDto.Response}</p>";
+        await _emailService.SendEmailAsync(message.Email, subject, body);
+
+        return Ok("Response sent successfully.");
+    }
 }
