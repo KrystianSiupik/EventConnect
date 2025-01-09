@@ -35,11 +35,12 @@ namespace EventConnect.Middleware
 					if (!string.IsNullOrEmpty(refreshToken))
 					{
 						// Odśwież token
-						var newAccessToken = RefreshAccessToken(token, refreshToken, _dbContext);
+						var newAccessToken = RefreshAccessToken(refreshToken, _dbContext);
 						if (newAccessToken != null)
 						{
 							// Dołącz nowy token do nagłówka odpowiedzi
-							context.Response.Headers.Add("New-Access-Token", newAccessToken);
+							context.Response.Headers["Authorization"] = $"Bearer {newAccessToken}";
+							context.Response.Headers["Access-Control-Expose-Headers"] = "Authorization";
 						}
 						else
 						{
@@ -65,37 +66,36 @@ namespace EventConnect.Middleware
 				var tokenHandler = new JwtSecurityTokenHandler();
 				var jwtToken = tokenHandler.ReadJwtToken(token);
 
+				// Używamy DateTime.UtcNow, żeby porównać czasy w tej samej strefie
 				return jwtToken.ValidTo < DateTime.UtcNow;
 			}
 			catch (Exception)
 			{
 				throw new SecurityTokenException("Invalid token");
-				return true;
 			}
 		}
 
 
-		private string RefreshAccessToken(string expiredToken, string refreshToken,AppDbContext _dbContext)
-		{
 
+		private string RefreshAccessToken(string refreshToken, AppDbContext _dbContext)
+		{
 			var tokenFromDb = _dbContext.RefreshTokens
-				.Include(rt => rt.User)
+				.Include(rt => rt.User)         // Ładujemy użytkownika powiązanego z tym tokenem
+				.ThenInclude(user => user.Role) // Ładujemy rolę użytkownika
 				.FirstOrDefault(rt => rt.Token == refreshToken);
 
-			if (tokenFromDb == null || tokenFromDb.ExpiryDate <= DateTime.UtcNow)
+			if (tokenFromDb == null || tokenFromDb.ExpiryDate <= DateTime.UtcNow)  // Sprawdzamy, czy refresh token wygasł w UTC
 			{
 				return null;
 			}
 
-			
 			var user = tokenFromDb.User;
 
-			
 			var claims = new List<Claim>
 			{
 				new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
 				new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
-				new Claim(ClaimTypes.Role, user.Role.Name)
+				new Claim(ClaimTypes.Role, user.Role.Name) // Rola użytkownika z bazy
 			};
 
 			var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authSettings.JwtKey));
@@ -105,7 +105,7 @@ namespace EventConnect.Middleware
 				_authSettings.JwtIssuer,
 				_authSettings.JwtIssuer,
 				claims,
-				expires: DateTime.UtcNow.AddMinutes(15), // Nowy Access Token jest ważny przez godzinę
+				expires: DateTime.UtcNow.AddMinutes(_authSettings.JwtExpireHours), // Ustawiamy czas wygaśnięcia tokenu w UTC
 				signingCredentials: credentials
 			);
 

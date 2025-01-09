@@ -83,9 +83,9 @@ namespace EventConnect.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
-                        .ValueGeneratedOnAdd()
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("int")
-                        .HasDefaultValue(0);
+                        .HasComputedColumnSql("CASE WHEN EndDate < GETDATE() THEN 2 WHEN StartDate <= GETDATE() THEN 1 ELSE 0 END");
 
                     b.HasKey("Id");
 
@@ -367,7 +367,7 @@ namespace EventConnect.Migrations
                     b.HasOne("Event", "Event")
                         .WithMany("Participants")
                         .HasForeignKey("EventId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("User", "User")

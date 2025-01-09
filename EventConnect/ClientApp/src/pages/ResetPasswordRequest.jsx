@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import axios from "axios";
+//import axios from "axios";
+import axiosInstance from '../api/axiosInstance';
 import { useNavigate } from "react-router-dom";
 import { Formik, Form, Field } from "formik";
 import * as yup from "yup";
@@ -23,7 +24,7 @@ const RequestPasswordResetForm = () => {
 
     const handleSubmit = async (values) => {
         try {
-            await axios.post("https://localhost:7127/api/account/request-password-reset", { email: values.email });
+            await axiosInstance.post("https://localhost:7127/api/account/request-password-reset", { email: values.email });
             setMessage("Password reset email sent.");
         } catch (error) {
             setMessage("Error sending password reset email.");

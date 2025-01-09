@@ -141,13 +141,16 @@ namespace EventConnect.Controllers
 			return NoContent(); // Deleted
 		}
 
-		public async Task<IActionResult> GetEvents([FromQuery] EventFilterDto filter)
-		{
-			var events = await _eventService.GetFilteredEvents(filter);
-			return Ok(events);
-		}
+    [Authorize]
+    [HttpGet("filteredEvents")]
+    public async Task<IActionResult> GetEvents([FromQuery] EventFilterDto filter)
+    {
+        var events = await _eventService.GetFilteredEvents(filter);
+        return Ok(events);
+    }
 
-		[Authorize]
+
+    [Authorize]
 		[HttpGet("countByMonth")]
 		public async Task<ActionResult<List<int>>> GetEventsCountByMonth([FromQuery] int year)
 		{
@@ -171,9 +174,10 @@ namespace EventConnect.Controllers
         // .../api/events/userEvents?uid={uid}&role={'attendee' / 'organizer'}
         [Authorize]
         [HttpGet("userEvents")]
-		public async Task<IActionResult> GetUserEvents([FromQuery] string? role)
-		{
-			var userEvents = await _eventService.GetEventsByUser(role);
+        public async Task<IActionResult> GetUserEvents([FromQuery] string? role)
+        {
+          var userEvents = await _eventService.GetEventsByUser(role);
+
 
             if (userEvents.IsNullOrEmpty())
             {
@@ -181,7 +185,7 @@ namespace EventConnect.Controllers
             }
 
             return Ok(userEvents);
-		}
+        }
 
         // .../api/events/userEvents/count
         // .../api/events/userEvents/count?uid={uid}&role={'attendee' / 'organizer'}
@@ -230,5 +234,6 @@ namespace EventConnect.Controllers
 
             return Ok(points);
 		}
+
 	}
 }

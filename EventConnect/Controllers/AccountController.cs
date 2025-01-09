@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using EventConnect.Services;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 
 namespace EventConnect.Controllers
 {
@@ -29,15 +30,21 @@ namespace EventConnect.Controllers
             return Ok("Registration successful. Please check your email to confirm your account.");
         }
 
-        [AllowAnonymous]
-        [HttpPost("login")]
-        public ActionResult Login([FromBody] LoginDto dto)
-        {
-            var token = _accountService.GenerateJwt(dto);
-            return Ok(new { token });
-        }
+		[AllowAnonymous]
+		[HttpPost("login")]
+		public ActionResult Login([FromBody] LoginDto dto)
+		{
+			dynamic tokenData = _accountService.GenerateJwt(dto); // Zwróci oba tokeny: access i refresh
 
-        [AllowAnonymous]
+			return Ok(new
+			{
+				AccessToken = tokenData.AccessToken,
+				RefreshToken = tokenData.RefreshToken
+			});
+		}
+
+
+		[AllowAnonymous]
         [HttpPost("google-login")]
         public async Task<ActionResult> GoogleLogin([FromBody] GoogleLoginDto dto)
         {

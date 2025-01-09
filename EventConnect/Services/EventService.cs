@@ -15,6 +15,7 @@ using EventConnect.Models;
 using EventConnect.Projections;
 using Microsoft.AspNetCore.Authorization;
 using EventConnect.DTOs;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Data.SqlClient;
 
 namespace EventConnect.Projections
@@ -106,7 +107,7 @@ namespace EventConnect.Services
 			var userId = _userContextService.GetUserId;
 
 			var events = await _dbContext.Events
-				.Where(e => DateTime.Compare(e.EndDate.Value, DateTime.Now) > 0 && e.Status != EventStatus.Finished)
+				.Where(e => e.Status != EventStatus.Finished)
 				.Include(e => e.Organizer)
 				.Include(e => e.Participants)
 				.Include(e => e.Categories)
@@ -128,7 +129,7 @@ namespace EventConnect.Services
 					bool isParticipant = eventSingle.Participants.Any(p => p.UserId == userId);
 
 					// Map to DTO and include isParticipant flag
-					var eventDto = Projections.EventProjection.MapToEventDto(eventSingle);
+					var eventDto = EventProjection.MapToEventDto(eventSingle);
 					eventDto.IsParticipant = isParticipant;
 
 					eventsDto.Add(eventDto);
@@ -234,7 +235,6 @@ namespace EventConnect.Services
 				GroupId = dto.GroupId ?? null,
 				Longitude = dto.Longitude,
 				Latitude = dto.Latitude,
-				Status = EventStatus.Pending, 
 				MaxAttendance = dto.MaxAttendance,
 				StartDate = dto.StartDate ?? DateTime.Today,
 				EndDate = dto.EndDate,
