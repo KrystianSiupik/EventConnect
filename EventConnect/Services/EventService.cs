@@ -15,6 +15,7 @@ using EventConnect.Models;
 using EventConnect.Projections;
 using Microsoft.AspNetCore.Authorization;
 using EventConnect.DTOs;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Data.SqlClient;
 
 namespace EventConnect.Projections

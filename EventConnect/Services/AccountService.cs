@@ -23,7 +23,7 @@ namespace EventConnect.Services
 {
     public interface IAccountService
     {
-        public string GenerateJwt(LoginDto dto);
+        public object GenerateJwt(LoginDto dto);
         public Task RegisterUser(RegisterUserDto dto);
         public Task<bool> AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description);
         public Task<GoogleJsonWebSignature.Payload> VerifyGoogleToken(string token);
@@ -100,64 +100,86 @@ namespace EventConnect.Services
             var tokenHandler = new JwtSecurityTokenHandler();
             return tokenHandler.WriteToken(token);
         }
-        public string GenerateJwt(LoginDto dto)
-        {
-            var user = _dbContext.Users
-            .Include(u => u.Role)
-            .FirstOrDefault(u => u.Email == dto.Email);
+		public object GenerateJwt(LoginDto dto)
+		{
+			// Pobierz użytkownika z bazy danych
+			var user = _dbContext.Users
+				.Include(u => u.Role)
+				.FirstOrDefault(u => u.Email == dto.Email);
 
-            if (user is null)
-            {
-                throw new BadRequestException("Invalid username or password");
-            }
+			if (user == null)
+			{
+				throw new BadRequestException("Invalid username or password");
+			}
 
-            var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
-            if (result == PasswordVerificationResult.Failed)
-            {
-                throw new BadRequestException("Invalid username or password");
-            }
+			if (!user.IsEmailConfirmed)
+			{
+				throw new ForbiddenException();
+			}
 
-            var claims = new List<Claim>(){
+			// Sprawdź poprawność hasła
+			var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
+			if (result == PasswordVerificationResult.Failed)
+			{
+				throw new BadRequestException("Invalid username or password");
+			}
 
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
-                new Claim(ClaimTypes.Role, $"{user.Role.Name}")
-            };
+			// Przygotuj roszczenia (claims) do tokenu
+			var claims = new List<Claim>
+			{
+				new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+				new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
+				new Claim(ClaimTypes.Role, user.Role.Name)
+			};
 
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
-            var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-			var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
-		
-			var token = new JwtSecurityToken(_authenticationSettings.JwtIssuer,
-                _authenticationSettings.JwtIssuer,
-                claims,
-                expires: expires,
-                signingCredentials: cred);
+			// Klucz i poświadczenia do podpisania tokenu
+			var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
+			var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var refreshToken = GenerateRefreshToken();
-            
-            var userRefreshToken = _dbContext.RefreshTokens.FirstOrDefault(rt => rt.UserId == user.Id);
-            if (userRefreshToken is null)
+			// Ustaw ważność tokenu (czas życia access tokenu)
+			var expires = DateTime.Now.AddMinutes(_authenticationSettings.JwtExpireHours);
+
+			// Utwórz token dostępu (access token)
+			var token = new JwtSecurityToken(
+				issuer: _authenticationSettings.JwtIssuer,
+				audience: _authenticationSettings.JwtIssuer,
+				claims: claims,
+				expires: expires,
+				signingCredentials: cred
+			);
+
+			// Wygeneruj odświeżający token (refresh token)
+			var refreshToken = GenerateRefreshToken();
+
+			// Zapisz refresh token w bazie lub go zaktualizuj
+			var userRefreshToken = _dbContext.RefreshTokens.FirstOrDefault(rt => rt.UserId == user.Id);
+			if (userRefreshToken == null)
 			{
 				_dbContext.RefreshTokens.Add(new RefreshToken
 				{
 					Token = refreshToken,
-					ExpiryDate = DateTime.UtcNow.AddDays(7),
+					ExpiryDate = DateTime.Now.AddDays(7),
 					UserId = user.Id
 				});
 			}
 			else
 			{
 				userRefreshToken.Token = refreshToken;
-				userRefreshToken.ExpiryDate = DateTime.UtcNow.AddDays(7);
+				userRefreshToken.ExpiryDate = DateTime.Now.AddDays(7);
 			}
-            _dbContext.SaveChanges();
-			return tokenHandler.WriteToken(token);
 
-        }
+			_dbContext.SaveChanges();
 
-        public async Task RegisterUser(RegisterUserDto dto)
+			// Zwróć oba tokeny w odpowiedzi
+			return new
+			{
+				AccessToken = new JwtSecurityTokenHandler().WriteToken(token),
+				RefreshToken = refreshToken
+			};
+		}
+
+
+		public async Task RegisterUser(RegisterUserDto dto)
         {
             var newUser = new User()
             {
@@ -196,7 +218,7 @@ namespace EventConnect.Services
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Email, user.Email)
                 }),
-                Expires = DateTime.UtcNow.AddHours(24),
+                Expires = DateTime.Now.AddHours(24),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
             };
             var token = tokenHandler.CreateToken(tokenDescriptor);
@@ -313,7 +335,7 @@ namespace EventConnect.Services
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Email, user.Email)
                 }),
-                Expires = DateTime.UtcNow.AddHours(1),
+                Expires = DateTime.Now.AddHours(1),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
             };
             var token = tokenHandler.CreateToken(tokenDescriptor);
