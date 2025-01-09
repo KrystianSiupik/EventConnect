@@ -30,7 +30,8 @@ const Navbar = () => {
   const goToLogin = () => navigate("/login");
   const goToLogout = () => {
     navigate("/login");
-    localStorage.removeItem("authToken");
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("refreshToken")
   };
 
   const goToEmailBox = () => navigate("/emailbox");

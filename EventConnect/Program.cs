@@ -15,6 +15,7 @@ using EventConnect.Middleware;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -72,9 +73,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 );
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IEventService, EventService>();
+builder.Services.AddScoped<IInvitationService, InvitationService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IValidator<RegisterUserDto>, RegisterUserDtoValidator>();
 builder.Services.AddScoped<IValidator<CreateEventDto>, CreateEventDtoValidator>();
+builder.Services.AddScoped<IValidator<CreateInvitationDto>, CreateInvitationDtoValidator>();
+builder.Services.AddScoped<IValidator<UpdateInvitationDto>, UpdateInvitationDtoValidator>();
 builder.Services.AddScoped<ErrorHandlingMiddleware>();
 
 builder.Services.AddTransient<IEmailService, EmailService>();

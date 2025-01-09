@@ -6,7 +6,7 @@ import {
 } from "@dnd-kit/sortable";
 import { arrayMove } from "@dnd-kit/sortable";
 import ActiveEventCard from "../components/events/ActiveEventCard";
-import axios from "axios"; // Do komunikacji z API
+import axiosInstance from '../api/axiosInstance';
 import UserInformationForm from "../components/FirstLoginForm/UserInformationForm";
 import Maps from "../components/googleMaps/Maps";
 import Navbar from "../components/Navbar";
@@ -153,7 +153,7 @@ const Events = () => {
     };
 
     try {
-      const response = await axios.post(
+      const response = await axiosInstance.post(
         "https://localhost:7127/api/events/create",
         eventToSubmit,
         {
@@ -189,7 +189,7 @@ const Events = () => {
   const handleJoinEvent = async (id) => {
     const token = localStorage.getItem("authToken");
     try {
-      await axios.post(`https://localhost:7127/api/events/join/${id}`, {
+      await axiosInstance.post(`https://localhost:7127/api/events/join/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
     } catch (error) {
@@ -200,7 +200,8 @@ const Events = () => {
   const handleLeaveEvent = async (id) => {
     const token = localStorage.getItem("authToken");
     try {
-      await axios.post(`https://localhost:7127/api/events/leave/${id}`, {
+
+      await axiosInstance.post(`https://localhost:7127/api/events/leave/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
     } catch (error) {
@@ -214,7 +215,7 @@ const Events = () => {
     else {
       const token = localStorage.getItem("authToken");
       try {
-        await axios.delete(`https://localhost:7127/api/events/${eventId}`, {
+        await axiosInstance.delete(`https://localhost:7127/api/events/${eventId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setEvents((prevEvents) =>
@@ -229,7 +230,7 @@ const Events = () => {
   const handleUpdateEvent = async (id, event) => {
     const token = localStorage.getItem("authToken");
     try {
-      await axios.put(`https://localhost:7127/api/events/update/${id}`, event, {
+      await axiosInstance.put(`https://localhost:7127/api/events/update/${id}`, event, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setEvents((prevEvents) =>
@@ -240,34 +241,14 @@ const Events = () => {
     }
   };
 
-  const fetchFilteredEvents = async (filters) => {
-    try {
-      const token = localStorage.getItem("authToken");
-
-      // Budowanie URL z filtrami
-      const params = new URLSearchParams(filters).toString();
-      console.log(params);
-      const url = `https://localhost:7127/api/events?${params}`;
-
-      const response = await axios.get(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      console.log(response.data), setEvents(response.data.$values); // Ustawienie danych
-    } catch (error) {
-      console.error("Błąd podczas pobierania filtrowanych wydarzeń:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   // Fetching events on load
   useEffect(() => {
     const fetchEvents = async () => {
       try {
         const token = localStorage.getItem("authToken");
-        const response = await axios.get("https://localhost:7127/api/events", {
+
+        const response = await axiosInstance.get("https://localhost:7127/api/events", {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -285,10 +266,28 @@ const Events = () => {
     fetchEvents();
   }, []);
 
+
   useEffect(() => {
     const filters = { searchPhrase, categories, startDate, endDate };
     fetchFilteredEvents(filters);
   }, [searchPhrase, categories, startDate, endDate]);
+
+    const fetchFilteredEvents = async () => {
+        const token = localStorage.getItem("authToken");
+        try {
+            const response = await axiosInstance.get(
+                "https://localhost:7127/api/events/filteredEvents?startDate=2024-12-10T00:00:00&endDate=2024-12-31T23:59:59&categories=music&searchPhrase=pierogi",
+                {
+                    headers: { Authorization: `Bearer ${token}` }, // Użycie backticków
+                }
+            );
+            console.log(response);
+        } catch (error) {
+            console.error("Błąd podczas filtrowania wydarzenia:", error);
+        }
+    };
+
+    
 
   return (
     <div className="bg-black w-full h-full">

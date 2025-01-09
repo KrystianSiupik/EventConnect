@@ -63,7 +63,11 @@ public class AppDbContext : DbContext
 
             entity
                 .Property(e => e.Status)
-                .HasDefaultValue(EventStatus.Pending);
+                .HasComputedColumnSql("CASE " +
+                                      "WHEN EndDate < GETDATE() THEN 2 " +
+                                      "WHEN StartDate <= GETDATE() THEN 1 " +
+                                      "ELSE 0 " +
+                                      "END");
         });
 
 
@@ -102,7 +106,7 @@ public class AppDbContext : DbContext
 	        .WithMany(e => e.Participants)
 	        .HasForeignKey(ep => ep.EventId);
 
-        modelBuilder.Entity<EventParticipant>()
+		modelBuilder.Entity<EventParticipant>()
 	        .HasOne(ep => ep.User) // Relacja z User
 	        .WithMany(u => u.Events)
 	        .HasForeignKey(ep => ep.UserId);

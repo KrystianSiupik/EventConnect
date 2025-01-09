@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { imagesImports } from "../utilities/imagesImports";
 import CustomButton from "../components/CustomButton";
-import axios from "axios";
+import axiosInstance from '../api/axiosInstance';
 import { useNavigate } from "react-router-dom";
 
 const LoginForm = () => {
@@ -17,10 +17,10 @@ const LoginForm = () => {
     const setAuthToken = (token) => {
         if (token) {
             // Ustaw token w nagłówkach axios
-            axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+            axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${token}`;
         } else {
             // Usuń token, jeśli go nie ma
-            delete axios.defaults.headers.common["Authorization"];
+            delete axiosInstance.defaults.headers.common["Authorization"];
         }
     };
 
@@ -39,14 +39,22 @@ const LoginForm = () => {
         setError(null); // Wyczyść wcześniejsze błędy
 
         // Wykonaj POST na endpoint logowania
-        axios
+        axiosInstance
             .post("https://localhost:7127/api/account/login", data)
             .then((response) => {
-                const token = response.data.token;
-                console.log(token)
-                localStorage.setItem("authToken", token); // Zapisz token w localStorage
-                setAuthToken(token); // Ustaw token w axios
-                navigate("/events"); // Przekierowanie do strony wydarzeń
+                const { accessToken, refreshToken } = response.data; // Pobierz oba tokeny z odpowiedzi
+                console.log("Access Token:", accessToken);
+                console.log("Refresh Token:", refreshToken);
+
+                // Zapisz tokeny w localStorage
+                localStorage.setItem("authToken", accessToken); // Zapisz Access Token
+                localStorage.setItem("refreshToken", refreshToken); // Zapisz Refresh Token
+
+                // Ustaw token w axiosInstance, aby był dołączany do żądań
+                //setAuthToken(accessToken); // Ustaw Access Token w axios
+
+                // Przekierowanie do strony wydarzeń
+                navigate("/events");
             })
             .catch((error) => {
                 console.error("Login error:", error);
@@ -59,6 +67,7 @@ const LoginForm = () => {
                 setIsLoading(false); // Zakończ ładowanie
             });
     };
+
 
     const goToRegister = () => navigate("/register");
     const goToResetPassword = () => navigate("/reset-password-request");

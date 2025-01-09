@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import axios from "axios";
+//import axios from "axios";
+import axiosInstance from '../api/axiosInstance';
 import { useLocation } from "react-router-dom";
 import { Formik, Form, Field } from "formik";
 import * as yup from "yup";
@@ -34,7 +35,7 @@ const ResetPasswordForm = () => {
             return;
         }
         try {
-            await axios.post("https://localhost:7127/api/account/reset-password", {
+            await axiosInstance.post("https://localhost:7127/api/account/reset-password", {
                 token,
                 email,
                 newPassword: values.newPassword,
