@@ -10,6 +10,9 @@ import axiosInstance from '../api/axiosInstance';
 import UserInformationForm from "../components/FirstLoginForm/UserInformationForm";
 import Maps from "../components/googleMaps/Maps";
 import Navbar from "../components/Navbar";
+import EventFilter from "../components/events/EventFilter";
+import MessageList from "../components/MessageList";
+import EventsSidebar from "../components/events/EventsSidebar";
 const Events = () => {
   const isFirstLogin = localStorage.getItem("isFirstLogin");
   const [isLoading, setIsLoading] = useState(true);
@@ -299,138 +302,25 @@ const Events = () => {
           {/* {isFirstLogin && <UserInformationForm />} */}
 
           <div className="flex  w-full bg-black">
-            <div className="p-8 bg-black flex flex-col gap-4">
-              <h2 className="text-white font-semibold ">Create New Event</h2>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="text-white"> Name:</label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={newEvent.name}
-                    onChange={handleInputChange}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                    required
-                  />
-                </div>
+            <EventsSidebar
+              handleInputChange={handleInputChange}
+              handleSubmit={handleSubmit}
+              newEvent={newEvent}
+              getMinTime={getMinTime}
+              setEndTime={setEndTime}
+              startTime={startTime}
+              endTime={endTime}
+              setStartTime={setStartTime}
+              searchPhrase={searchPhrase}
+              setSearchPhrase={setSearchPhrase}
+              categories={categories}
+              setCategories={setCategories}
+              startDate={startDate}
+              setStartDate={setStartDate}
+              endDate={endDate}
+              setEndDate={setEndDate}
+            />
 
-                <div>
-                  <label className="text-white">Description:</label>
-                  <textarea
-                    name="description"
-                    value={newEvent.description}
-                    onChange={handleInputChange}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-white">Max People:</label>
-                  <input
-                    defaultValue={2}
-                    type="number"
-                    min={2}
-                    max={999}
-                    name="maxattendance"
-                    value={newEvent.maxattendance}
-                    onChange={handleInputChange}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-white">category:</label>
-
-                  <select
-                    onChange={handleInputChange}
-                    value={newEvent.categories}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                    required
-                    name="categories"
-                  >
-                    <option value="music">music</option>
-                    <option value="sport">sport</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-white">latitude:</label>
-                  <input
-                    type="text"
-                    name="latitude"
-                    value={newEvent.latitude}
-                    onChange={handleInputChange}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-white">longitude:</label>
-                  <input
-                    type="text"
-                    name="longitude"
-                    value={newEvent.longitude}
-                    onChange={handleInputChange}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-white"> start date:</label>
-                  <input
-                    type="date"
-                    min={new Date().toISOString().split("T")[0]}
-                    name="startdate"
-                    value={newEvent.startdate}
-                    onChange={handleInputChange}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                    required
-                  />
-
-                  <label className="text-white"> Start hour:</label>
-                  <input
-                    type="time"
-                    name="time"
-                    min={getMinTime()}
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-white"> End date:</label>
-                  <input
-                    type="date"
-                    name="enddate"
-                    min={new Date().toISOString().split("T")[0]}
-                    value={newEvent.enddate}
-                    onChange={handleInputChange}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                    required
-                  />
-                  <label className="text-white"> End hour:</label>
-                  <input
-                    type="time"
-                    name="time"
-                    value={endTime}
-                    onChange={(e) => setEndTime(e.target.value)}
-                    className="bg-gray-700 text-white p-2 rounded-lg"
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="bg-blue-500 text-white py-2 px-4 rounded-lg"
-                >
-                  Create Event
-                </button>
-              </form>
-            </div>
             <Maps
               events={events}
               setNewEvent={setNewEvent}
@@ -486,70 +376,6 @@ const Events = () => {
           </DndContext>
         </>
       )}
-
-      <div className="p-8 bg-black flex flex-col gap-4">
-        <h2 className="text-white font-semibold">Filter Events</h2>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            fetchFilteredEvents({
-              searchPhrase,
-              categories,
-              startDate,
-              endDate,
-            });
-          }}
-          className="space-y-4"
-        >
-          <div>
-            <label className="text-white">Search Phrase:</label>
-            <input
-              type="text"
-              value={searchPhrase}
-              onChange={(e) => setSearchPhrase(e.target.value)}
-              className="bg-gray-700 text-white p-2 rounded-lg"
-            />
-          </div>
-          <div>
-            <label className="text-white">Categories:</label>
-            <select
-              multiple
-              value={categories}
-              onChange={(e) =>
-                setCategories([...e.target.selectedOptions].map((o) => o.value))
-              }
-              className="bg-gray-700 text-white p-2 rounded-lg"
-            >
-              <option value="music">Music</option>
-              <option value="sport">Sport</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-white">Start Date:</label>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="bg-gray-700 text-white p-2 rounded-lg"
-            />
-          </div>
-          <div>
-            <label className="text-white">End Date:</label>
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="bg-gray-700 text-white p-2 rounded-lg"
-            />
-          </div>
-          <button
-            type="submit"
-            className="bg-blue-500 text-white py-2 px-4 rounded-lg"
-          >
-            Apply Filters
-          </button>
-        </form>
-      </div>
     </div>
   );
 };
