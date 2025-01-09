@@ -7,6 +7,7 @@ import { imagesImports } from "../utilities/imagesImports";
 import Baner from "../components/Baner";
 import ContactForm from "../components/ContactForm";
 import Footer from "../components/Footer";
+import FAQ from "../components/FAQ";
 // import InstructionSection from "../components/InstructionSection";
 const Home = () => {
   return (
@@ -33,6 +34,9 @@ const Home = () => {
       </div>
       <div className="w-full bg-black py-12 px-4 ">
         <Footer />
+      </div>
+      <div className="w-full bg-black py-12 px-4 ">
+        <FAQ />
       </div>
     </>
   );

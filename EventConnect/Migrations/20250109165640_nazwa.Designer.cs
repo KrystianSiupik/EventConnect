@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventConnect.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250107134514_makeEventStatusComputed")]
-    partial class makeEventStatusComputed
+    [Migration("20250109165640_nazwa")]
+    partial class nazwa
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -88,7 +88,7 @@ namespace EventConnect.Migrations
                     b.Property<int>("Status")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("int")
-                        .HasComputedColumnSql("CASE WHEN EndDate < GETDATE() THEN 2 WHEN EndDate = GETDATE() THEN 1 ELSE 0 END");
+                        .HasComputedColumnSql("CASE WHEN EndDate < GETDATE() THEN 2 WHEN StartDate <= GETDATE() THEN 1 ELSE 0 END");
 
                     b.HasKey("Id");
 

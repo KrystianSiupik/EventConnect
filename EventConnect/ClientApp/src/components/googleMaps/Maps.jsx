@@ -18,7 +18,7 @@ const Maps = ({
   handleLeaveEvent,
 }) => {
   const { isLoaded } = useLoadScript({
-    googleMapsApiKey: "AIzaSyBTJzqbl1_3-Z28Ujqt1LGBKtb32_g_C1c", // Twój klucz API
+    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY, // Twój klucz API
     libraries: ["places"], // Dodaj bibliotekę "places" do obsługi Autocomplete
   });
 
