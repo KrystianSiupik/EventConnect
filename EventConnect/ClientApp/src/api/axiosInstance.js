@@ -26,18 +26,13 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
     (response) => {
         const newAccessToken = response.headers.authorization?.split(' ')[1]; // Usuwamy "Bearer"
-        console.log(response);
-        console.log(newAccessToken);
-        //console.log(response.headers)
-        //const siema = response.headers.get();
-        //console.log('New Access Token:', siema);
 
         if (newAccessToken) {
             localStorage.setItem('authToken', newAccessToken);
             axiosInstance.defaults.headers['Authorization'] = `Bearer ${newAccessToken}`;
             console.log("Set Authorization header: ", axiosInstance.defaults.headers['Authorization']);
         }
-
+        
         return response;
     },
     (error) => Promise.reject(error)

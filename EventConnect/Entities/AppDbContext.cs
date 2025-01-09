@@ -12,11 +12,13 @@ public class AppDbContext : DbContext
     public DbSet<Address> Addresses { get; set; }
     public DbSet<Hobby> Hobbies { get; set; }
     public DbSet<Event> Events { get; set; }
+
     public DbSet<EventParticipant> EventParticipant { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     public DbSet<Message> Messages { get; set; }
     public DbSet<Group> Groups { get; set; }
     public DbSet<UserGroup> UserGroups { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -61,8 +63,13 @@ public class AppDbContext : DbContext
 
             entity
                 .Property(e => e.Status)
-                .HasDefaultValue(EventStatus.Pending);
+                .HasComputedColumnSql("CASE " +
+                                      "WHEN EndDate < GETDATE() THEN 2 " +
+                                      "WHEN StartDate <= GETDATE() THEN 1 " +
+                                      "ELSE 0 " +
+                                      "END");
         });
+
 
         modelBuilder.Entity<UserGroup>()
             .HasKey(ug => new { ug.UserId, ug.GroupId });
@@ -71,6 +78,19 @@ public class AppDbContext : DbContext
             .HasOne(ug => ug.User)
             .WithMany(u => u.UserGroups)
             .HasForeignKey(ug => ug.UserId);
+      
+     
+
+        // Add Longitude and Latitude with decimal type
+        modelBuilder.Entity<Event>()
+            .Property(e => e.Longitude)
+            .HasColumnType("decimal(18, 6)")  // Zmieniono z double na decimal z precyzją 18 cyfr ogólnych i 6 po przecinku
+            .HasDefaultValue(null);
+
+        modelBuilder.Entity<Event>()
+            .Property(e => e.Latitude)
+            .HasColumnType("decimal(18, 6)")  // Zmieniono z double na decimal z precyzją 18 cyfr ogólnych i 6 po przecinku
+            .HasDefaultValue(null);
 
         modelBuilder.Entity<UserGroup>()
             .HasOne(ug => ug.Group)

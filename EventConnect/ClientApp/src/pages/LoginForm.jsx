@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { imagesImports } from "../utilities/imagesImports";
 import CustomButton from "../components/CustomButton";
-//import axios from "axios";
 import axiosInstance from '../api/axiosInstance';
 import { useNavigate } from "react-router-dom";
 

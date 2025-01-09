@@ -105,7 +105,7 @@ namespace EventConnect.Middleware
 				_authSettings.JwtIssuer,
 				_authSettings.JwtIssuer,
 				claims,
-				expires: DateTime.UtcNow.AddMinutes(1), // Ustawiamy czas wygaśnięcia tokenu w UTC
+				expires: DateTime.UtcNow.AddMinutes(_authSettings.JwtExpireHours), // Ustawiamy czas wygaśnięcia tokenu w UTC
 				signingCredentials: credentials
 			);
 

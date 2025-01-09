@@ -10,6 +10,7 @@ namespace EventConnect.Models.Validators
     {
         public CreateEventDtoValidator(AppDbContext dbContext)
         {
+
             RuleFor(x => x.Categories)
                 .Custom((value, context) =>
                 {
