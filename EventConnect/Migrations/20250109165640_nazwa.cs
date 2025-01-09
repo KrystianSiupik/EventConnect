@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace EventConnect.Migrations
 {
     /// <inheritdoc />
-    public partial class DbInit : Migration
+    public partial class nazwa : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -126,7 +126,7 @@ namespace EventConnect.Migrations
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     OrganizerId = table.Column<int>(type: "int", nullable: false),
                     GroupId = table.Column<int>(type: "int", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    Status = table.Column<int>(type: "int", nullable: false, computedColumnSql: "CASE WHEN EndDate < GETDATE() THEN 2 WHEN StartDate <= GETDATE() THEN 1 ELSE 0 END"),
                     MaxAttendance = table.Column<long>(type: "bigint", nullable: false),
                     StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),

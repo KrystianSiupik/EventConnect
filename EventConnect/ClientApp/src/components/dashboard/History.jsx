@@ -1,41 +1,50 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import LoadingPage from "../../pages/LoadingPage";
+import axiosInstance from "../../api/axiosInstance";
 
 const History = () => {
   const [events, setEvents] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [userId, setUserId] = useState(null); // Przechowywanie ID użytkownika
+  const [error, setError] = useState(null); // Stan do przechowywania błędów
 
   // Fetch events from the API
   useEffect(() => {
-    const fetchEventHistory = async () => {
-      setIsLoading(true);
-
-      // Przykładowe pobranie UID z lokalnego magazynu lub tokenu
-      const uid = userId || 123; // Możesz ustawić ID użytkownika na podstawie logowania
-
+    const fetchEvents = async () => {
       try {
-        // Wysyłanie zapytania do endpointu
-        const response = await axios.get("https://localhost:7127/api/history", {
-          params: {
-            uid: uid, // UID użytkownika
-            role: selectedFilter, // Rola użytkownika
-          },
-        });
-        setEvents(response.data);
+        const token = localStorage.getItem("authToken");
+
+        const response = await axiosInstance.get(
+          "https://localhost:7127/api/events/history",
+          {
+            params: {
+              role: selectedFilter,
+            },
+          }
+        );
+
+        // Jeśli nie ma żadnych danych w odpowiedzi
+        if (
+          response.data &&
+          response.data.$values &&
+          response.data.$values.length === 0
+        ) {
+          setError("No events found");
+        } else {
+          setEvents(response.data.$values);
+          setError(null); // Resetowanie błędu, jeśli dane istnieją
+        }
       } catch (error) {
-        console.error("Error fetching events:", error);
+        console.error("Błąd podczas pobierania wydarzeń:", error);
+        setError("Failed to fetch events. Please try again later.");
       } finally {
         setIsLoading(false);
       }
     };
 
-    if (userId !== null) {
-      fetchEventHistory();
-    }
-  }, [selectedFilter, userId]); // Dodanie userId do zależności
+    fetchEvents();
+  }, [selectedFilter]);
 
   // Handle select box change
   const handleSelectChange = (e) => {
@@ -70,8 +79,10 @@ const History = () => {
       <div className="mt-4">
         {isLoading ? (
           <LoadingPage />
+        ) : error ? (
+          <p>No events found</p> // Wyświetlanie komunikatu o błędzie
         ) : events.length === 0 ? (
-          <p>No events found</p>
+          <p>No events found</p> // Jeśli lista jest pusta
         ) : (
           <ul>
             {events.map((event, index) => (

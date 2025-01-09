@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-
+import axiosInstance from "../../api/axiosInstance";
 import { useState, useRef } from "react";
 import EventFilter from "./EventFilter";
 import { gsap } from "gsap";
@@ -46,12 +46,10 @@ const EventsSidebar = ({
 
   const fetchFilteredEvents = async () => {
     const token = localStorage.getItem("authToken");
+
     try {
-      const response = await axios.get(
-        "https://localhost:7127/api/events/filteredEvents?startDate=2024-12-10T00:00:00&endDate=2024-12-31T23:59:59&categories=music&searchPhrase=jablko",
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+      const response = await axiosInstance.get(
+        "https://localhost:7127/api/events/filteredEvents?categories=music"
       );
       console.log(response);
     } catch (error) {
@@ -61,7 +59,7 @@ const EventsSidebar = ({
 
   useEffect(() => {
     fetchFilteredEvents();
-  }, []); // Wywołaj fetchFilteredEvents po załadowaniu komponentu
+  }, []);
 
   return (
     <div className="relative z-1 scrollbar-thin ">
