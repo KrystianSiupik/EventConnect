@@ -46,9 +46,9 @@ namespace EventConnect.Controllers
 			return Ok(EventsDto);
 		}
 
-		// .../api/events/history
-		// .../api/events/history?uid={uid}&role={'attendee' / 'organizer'}
-		[Authorize]
+        // .../api/events/history
+        // .../api/events/history?uid={uid}&role={'attendee' / 'organizer'}
+        [Authorize]
 		[HttpGet("history")]
 		public async Task<ActionResult<List<EventDto>>> GetEventHistory([FromQuery] int? uid, [FromQuery] string? role)
 		{
@@ -141,13 +141,13 @@ namespace EventConnect.Controllers
 			return NoContent(); // Deleted
 		}
 
-    [Authorize]
-    [HttpGet("filteredEvents")]
-    public async Task<IActionResult> GetEvents([FromQuery] EventFilterDto filter)
-    {
-        var events = await _eventService.GetFilteredEvents(filter);
-        return Ok(events);
-    }
+		[Authorize]
+		[HttpGet("filteredEvents")]
+		public async Task<IActionResult> GetEvents([FromQuery] EventFilterDto filter)
+		{
+			var events = await _eventService.GetFilteredEvents(filter);
+			return Ok(events);
+		}
 
 
     [Authorize]
@@ -223,16 +223,24 @@ namespace EventConnect.Controllers
 		[HttpGet("my-points")]
 		public async Task<IActionResult> GetEventPoints()
 		{
-            var (pointsFromAttended, pointsFromCreated) = await _eventService.GetEventPoints();
+            var Points = await _eventService.GetEventPoints(null);
 
-			// Anonymous class (for labels)
-			var points = new { 
-				Sum = pointsFromAttended + pointsFromCreated, 
-				Points_from_attended_events = pointsFromAttended, 
-				Points_From_created_events = pointsFromCreated 
-			};
+            return Ok(Points);
+		}
 
-            return Ok(points);
+		// .../api/events/points/leaderboard
+		[Authorize]
+		[HttpGet("points/leaderboard")]
+		public async Task<IActionResult> GetPointLeaderboard()
+		{
+			var Leaderboard = await _eventService.GetLeaderboard();
+
+            if (Leaderboard.IsNullOrEmpty())
+            {
+                return NotFound();
+            }
+
+            return Ok(Leaderboard);
 		}
 
 	}

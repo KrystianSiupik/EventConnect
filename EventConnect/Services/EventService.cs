@@ -65,6 +65,20 @@ namespace EventConnect.Projections
 			};
 		}
 	}
+
+	public static class UserProjection
+	{
+		public static UserDto MapToUserDto(User u)
+		{
+			return new UserDto
+			{
+				Id = u.Id,
+				FirstName = u.FirstName,
+				LastName = u.LastName,
+				Email = u.Email
+			};
+		}
+	}
 }
 
 
@@ -84,10 +98,11 @@ namespace EventConnect.Services
 		public Task JoinEvent(int eventId);
 		public Task LeaveEvent(int eventId);
 		public Task<List<EventDto>> GetEventsByUser(string? role);
-		public Task<(double pAttended, int pCreated)> GetEventPoints();
-	}
+		public Task<Points> GetEventPoints(int? uid);
+		public Task<List<Points>> GetLeaderboard();
+    }
 
-	public class EventService : IEventService
+    public class EventService : IEventService
 	{
 		private readonly AppDbContext _dbContext;
 		private readonly IAuthorizationService _authorizationService;
@@ -518,23 +533,44 @@ namespace EventConnect.Services
 					.ToList();
 			}
 		}
-		public async Task<(double pAttended, int pCreated)> GetEventPoints()
+
+		public async Task<Points> GetEventPoints(int? uid)
 		{
             // Points = nAttendedEvents / 3 + nTotalAttendeesOfOrganizedEvents
 
-            var uid = _userContextService.GetUserId;
+            uid ??= _userContextService.GetUserId;
+			var User = _dbContext.Users.First(u => u.Id == uid);
 
 			var nAttendedEvents = await _dbContext.Events
-				.Where(e => e.Participants.Any(p => p.UserId == uid && p.Status == ParticipationStatus.Confirmed))
+				.AsNoTracking() // Used in read-only scenarios to not track database changes
+                .Where(e => e.Participants.Any(p => p.UserId == uid && p.Status == ParticipationStatus.Confirmed))
 				.CountAsync();
 
             var nTotalAttendeesOfOrganizedEvents = await _dbContext.Events
-				.Where(e => e.OrganizerId == uid)
+                .AsNoTracking()
+                .Where(e => e.OrganizerId == uid)
 				.Include(e => e.Participants)
 				.SelectMany(e => e.Participants) // Flatten into a single sequence
 				.CountAsync();
 
-			return (Math.Round(nAttendedEvents / 3f, 2), nTotalAttendeesOfOrganizedEvents);
+			return new Points(
+				UserProjection.MapToUserDto(User),
+				Math.Round(nAttendedEvents / 3f, 2), 
+				nTotalAttendeesOfOrganizedEvents
+				);
+		}
+
+		public async Task<List<Points>> GetLeaderboard()
+		{
+			var UserIds = _dbContext.Users.Select(u => u.Id).ToList();
+			var Points = new List<Points>() { };
+
+			foreach (var uid in UserIds)
+			{
+				Points.Add(await GetEventPoints(uid));
+            }
+			
+			return Points.ToList();
 		}
 	}
 }
