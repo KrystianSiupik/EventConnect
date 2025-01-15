@@ -1,11 +1,15 @@
 import { useState, useRef } from "react";
 import { gsap } from "gsap";
 import { imagesImports } from "../../utilities/imagesImports";
+import { useNavigate } from "react-router-dom";
 
 const LeftMenu = ({ menuItems }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const sidebarRef = useRef(null);
   const arrowRef = useRef(null);
+
+  // Use useNavigate hook for programmatic navigation
+  const navigate = useNavigate();
 
   const toggleSidebar = () => {
     const tl = gsap.timeline({ defaults: { duration: 0.5 } });
@@ -27,6 +31,14 @@ const LeftMenu = ({ menuItems }) => {
     }
 
     setIsCollapsed(!isCollapsed);
+  };
+
+  const navigateToHistory = () => {
+    navigate("/history"); // Use navigate to go to the history page
+  };
+
+  const navigateToAccount = () => {
+    navigate("/Account"); // Use navigate to go to the history page
   };
 
   const handleMouseEnter = (e) => {
@@ -82,7 +94,14 @@ const LeftMenu = ({ menuItems }) => {
             className={`w-full h-[4rem] px-2 flex items-center justify-left gap-4 text-black border-b-2 border-[#9b9b9b] font-thin cursor-pointer relative overflow-hidden`}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            onClick={handleClick}
+            onClick={(e) => {
+              handleClick(e);
+              if (items.name === "History") {
+                navigateToHistory(); // Navigate to the history page
+              } else if (items.name === "Account") {
+                navigateToAccount();
+              }
+            }}
           >
             <img
               src={items.img}

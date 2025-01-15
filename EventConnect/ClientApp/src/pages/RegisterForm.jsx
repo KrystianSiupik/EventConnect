@@ -4,7 +4,7 @@ import * as yup from "yup";
 import CustomButton from "../components/CustomButton";
 import { imagesImports } from "../utilities/imagesImports";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import axiosInstance from '../api/axiosInstance';
 
 const RegisterForm = () => {
   const navigate = useNavigate();
@@ -37,7 +37,7 @@ const RegisterForm = () => {
     password: yup
       .string()
       .required("Password is required")
-      .min(6, "Password is too short")
+      .min(8, "Password is too short")
       .max(50, "Password is too long"),
     confirmPassword: yup
       .string()
@@ -47,14 +47,12 @@ const RegisterForm = () => {
 
   const onSubmit = (values) => {
     console.log("Form data", values);
-    axios
+
+    axiosInstance
       .post("https://localhost:7127/api/account/register", values)
       .then((response) => {
-        const token = response.data.token;
-
-        localStorage.setItem("authToken", token);
-        localStorage.setItem("isFirstLogin", response.data.isFirstLogin);
-        navigate("/events");
+        alert(response.data); // Wyswietl komunikat z odpowiedzi serwera
+        navigate("/login");
       })
       .catch((error) => {
         console.error("Registration error:", error);

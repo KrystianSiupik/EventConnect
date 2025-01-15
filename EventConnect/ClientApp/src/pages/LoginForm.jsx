@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { imagesImports } from "../utilities/imagesImports";
 import CustomButton from "../components/CustomButton";
-import axios from "axios";
+import axiosInstance from '../api/axiosInstance';
 import { useNavigate } from "react-router-dom";
 
 const LoginForm = () => {
@@ -13,7 +13,18 @@ const LoginForm = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    // Handle input change
+    // Ustawienie tokena w axios po zalogowaniu
+    const setAuthToken = (token) => {
+        if (token) {
+            // Ustaw token w nagłówkach axios
+            axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+        } else {
+            // Usuń token, jeśli go nie ma
+            delete axiosInstance.defaults.headers.common["Authorization"];
+        }
+    };
+
+    // Obsługa zmiany w polach formularza
     const handleChange = (e) => {
         setData({
             ...data,
@@ -21,18 +32,28 @@ const LoginForm = () => {
         });
     };
 
-    // Handle form submit
+    // Obsługa wysłania formularza logowania
     const handleSubmit = (e) => {
-        e.preventDefault(); // Prevents page refresh on form submit
-        setIsLoading(true); // Start loading
-        setError(null); // Clear any previous error
+        e.preventDefault();
+        setIsLoading(true); // Rozpocznij ładowanie
+        setError(null); // Wyczyść wcześniejsze błędy
 
-        // Make POST request to login the user
-        axios
-            .post("https://localhost:7127/api/account/login", data) // Change to login endpoint
+        // Wykonaj POST na endpoint logowania
+        axiosInstance
+            .post("https://localhost:7127/api/account/login", data)
             .then((response) => {
-                const token = response.data.token;
-                localStorage.setItem("authToken", token);
+                const { accessToken, refreshToken } = response.data; // Pobierz oba tokeny z odpowiedzi
+                console.log("Access Token:", accessToken);
+                console.log("Refresh Token:", refreshToken);
+
+                // Zapisz tokeny w localStorage
+                localStorage.setItem("authToken", accessToken); // Zapisz Access Token
+                localStorage.setItem("refreshToken", refreshToken); // Zapisz Refresh Token
+
+                // Ustaw token w axiosInstance, aby był dołączany do żądań
+                //setAuthToken(accessToken); // Ustaw Access Token w axios
+
+                // Przekierowanie do strony wydarzeń
                 navigate("/events");
             })
             .catch((error) => {
@@ -43,11 +64,13 @@ const LoginForm = () => {
                 );
             })
             .finally(() => {
-                setIsLoading(false); // End loading
+                setIsLoading(false); // Zakończ ładowanie
             });
     };
 
+
     const goToRegister = () => navigate("/register");
+    const goToResetPassword = () => navigate("/reset-password-request");
 
     return (
         <div className="w-full h-[100vh] bg-black flex justify-center items-center relative">
@@ -111,7 +134,7 @@ const LoginForm = () => {
                     </form>
 
                     <div className="flex flex-row gap-4 text-white justify-between">
-                        <p>I forgot my password</p>
+                        <button onClick={goToResetPassword}>I forgot my password</button>
                         <button onClick={goToRegister}>
                             Don't have an account? Register
                         </button>

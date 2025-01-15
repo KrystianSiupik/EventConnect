@@ -1,10 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as yup from "yup";
 import CustomButton from "./CustomButton";
 import { imagesImports } from "../utilities/imagesImports";
-
+import axios from "axios";
+import ReCAPTCHA from "react-google-recaptcha";
 const ContactForm = () => {
+  const [captchaValue, setCaptchaValue] = useState(null);
+
   const initialValues = {
     name: "",
     email: "",
@@ -28,8 +31,33 @@ const ContactForm = () => {
       .max(300, "Maximum 300 characters"),
   });
 
-  const onSubmit = (values) => {
-    console.log("Form data", values);
+  const onSubmit = async (values, { setSubmitting, setErrors }) => {
+    if (!captchaValue) {
+      alert("Proszę rozwiązać CAPTCHA!");
+      return;
+    }
+    try {
+      const response = await axios.post("https://localhost:7127/api/message", {
+        ...values,
+        recaptchaToken: captchaValue,
+      });
+      console.log("Form data", response.data);
+      alert("Message sent successfully.");
+      setCaptchaValue(null); // Reset CAPTCHA
+    } catch (error) {
+      if (error.response && error.response.data) {
+        setErrors({ api: error.response.data });
+      } else {
+        console.error("Error sending message", error);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCaptchaChange = (value) => {
+    setCaptchaValue(value);
+    console.log("CAPTCHA value:", value);
   };
 
   return (
@@ -84,7 +112,10 @@ const ContactForm = () => {
                   <span>+123 456 789</span>
                 </div>
               </div>
-
+              <ReCAPTCHA
+                sitekey="6LeXhqYqAAAAAFd7UJuFKZ1Hfpj88X8IqW1pSq9h" // Zastąp swoim kluczem publicznym
+                onChange={handleCaptchaChange}
+              />
               <CustomButton
                 type="submit"
                 outline={false}
@@ -96,6 +127,7 @@ const ContactForm = () => {
 
               {/* Wyświetlanie tylko jednego komunikatu o błędzie */}
               <div className="mt-4 text-red-500 text-sm">
+                {errors.api && <div>{errors.api}</div>}
                 {errors.name && touched.name && <div>{errors.name}</div>}
                 {!errors.name && errors.email && touched.email && (
                   <div>{errors.email}</div>
