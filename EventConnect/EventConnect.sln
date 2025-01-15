@@ -3,7 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.002.0
 MinimumVisualStudioVersion = 10.0.40219.1
+<<<<<<< HEAD
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EventConnect", "EventConnect.csproj", "{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}"
+=======
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EventConnect", "EventConnect.csproj", "{66C46FB3-EE6B-4FD4-BD0E-B3F907DF9799}"
+>>>>>>> 095ea449ba2ef358b2dbec61a89afb315b709798
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -11,15 +15,26 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+<<<<<<< HEAD
 		{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DDF2131A-6F9E-4DB0-8D6D-A809EC50985C}.Release|Any CPU.Build.0 = Release|Any CPU
+=======
+		{66C46FB3-EE6B-4FD4-BD0E-B3F907DF9799}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{66C46FB3-EE6B-4FD4-BD0E-B3F907DF9799}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{66C46FB3-EE6B-4FD4-BD0E-B3F907DF9799}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{66C46FB3-EE6B-4FD4-BD0E-B3F907DF9799}.Release|Any CPU.Build.0 = Release|Any CPU
+>>>>>>> 095ea449ba2ef358b2dbec61a89afb315b709798
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
+<<<<<<< HEAD
 		SolutionGuid = {2BA5ACFA-F4F0-4F21-8EE3-B3BDBA5C8279}
+=======
+		SolutionGuid = {2D31BE68-5CFD-4457-96EA-DD35F06CFD0C}
+>>>>>>> 095ea449ba2ef358b2dbec61a89afb315b709798
 	EndGlobalSection
 EndGlobal

@@ -17,11 +17,7 @@ import Account from "../assets/account.svg";
 import History from "../assets/history.svg";
 import ArrowBlackRight from "../assets/arrowBlackRight.svg";
 import AccountWhite from "../assets/accountWhite.svg";
-import MusicIcon from "../assets/MusicIcon.svg";
-import SportIcon from "../assets/sportIcon.svg";
 export const imagesImports = {
-  SportIcon,
-  MusicIcon,
   HeroImage,
   Calendar,
   Notification,

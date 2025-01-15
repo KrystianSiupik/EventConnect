@@ -14,10 +14,6 @@ namespace EventConnect.Middleware
             {
                 await next.Invoke(context);
             }
-            catch(ForbiddenException forbidException)
-			{
-				context.Response.StatusCode = 403;
-			}
             catch (BadRequestException badRequestException)
             {
                 context.Response.StatusCode = 400;

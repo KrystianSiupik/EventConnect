@@ -1,12 +1,16 @@
-import React from "react";
+import React, { Component } from "react";
+import Navbar from "./components/Navbar";
 import AppRoutes from "./AppRoutes"; // Importujemy AppRoutes z osobnego pliku
+import Home from "./pages/Home";
 
-const App = () => {
-  return (
-    <>
-      <AppRoutes />
-    </>
-  );
-};
+export default class App extends Component {
+  static displayName = App.name;
 
-export default App;
+  render() {
+    return (
+      <>
+        <AppRoutes />
+      </>
+    );
+  }
+}

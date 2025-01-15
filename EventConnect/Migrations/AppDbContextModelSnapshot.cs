@@ -46,6 +46,26 @@ namespace EventConnect.Migrations
                     b.ToTable("Addresses");
                 });
 
+            modelBuilder.Entity("Attendee", b =>
+                {
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationDate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("getdate()");
+
+                    b.HasKey("EventId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Attendees");
+                });
+
             modelBuilder.Entity("Event", b =>
                 {
                     b.Property<int>("Id")
@@ -60,14 +80,8 @@ namespace EventConnect.Migrations
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("GroupId")
+                    b.Property<int>("LocalizationId")
                         .HasColumnType("int");
-
-                    b.Property<decimal>("Latitude")
-                        .HasColumnType("decimal(18, 6)");
-
-                    b.Property<decimal>("Longitude")
-                        .HasColumnType("decimal(18, 6)");
 
                     b.Property<long>("MaxAttendance")
                         .HasColumnType("bigint");
@@ -79,17 +93,17 @@ namespace EventConnect.Migrations
                     b.Property<int>("OrganizerId")
                         .HasColumnType("int");
 
+                    b.Property<float>("PriceOfEntry")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0f);
+
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Status")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("int")
-                        .HasComputedColumnSql("CASE WHEN EndDate < GETDATE() THEN 2 WHEN StartDate <= GETDATE() THEN 1 ELSE 0 END");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("GroupId");
+                    b.HasIndex("LocalizationId");
 
                     b.HasIndex("OrganizerId");
 
@@ -98,44 +112,17 @@ namespace EventConnect.Migrations
 
             modelBuilder.Entity("EventCategories", b =>
                 {
-                    b.Property<int>("EventId")
+                    b.Property<int>("CategoriesId")
                         .HasColumnType("int");
 
-                    b.Property<int>("HobbyId")
+                    b.Property<int>("EventsId")
                         .HasColumnType("int");
 
-                    b.HasKey("EventId", "HobbyId");
+                    b.HasKey("CategoriesId", "EventsId");
 
-                    b.HasIndex("HobbyId");
+                    b.HasIndex("EventsId");
 
                     b.ToTable("EventCategories");
-                });
-
-            modelBuilder.Entity("EventConnect.Entities.EventParticipant", b =>
-                {
-                    b.Property<int>("EventId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("InvitedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("JoinedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Token")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("EventId", "UserId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("EventParticipant");
                 });
 
             modelBuilder.Entity("EventConnect.Entities.Hobby", b =>
@@ -155,7 +142,7 @@ namespace EventConnect.Migrations
                     b.ToTable("Hobbies");
                 });
 
-            modelBuilder.Entity("EventConnect.Entities.Message", b =>
+            modelBuilder.Entity("Localization", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -163,74 +150,13 @@ namespace EventConnect.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Response")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Text")
+                    b.Property<string>("Coordinates")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Messages");
-                });
-
-            modelBuilder.Entity("EventConnect.Entities.RefreshToken", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("ExpiryDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("RefreshTokens");
-                });
-
-            modelBuilder.Entity("Group", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Groups");
+                    b.ToTable("Localizations");
                 });
 
             modelBuilder.Entity("Role", b =>
@@ -275,9 +201,6 @@ namespace EventConnect.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsEmailConfirmed")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("IsFirstLogin")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -303,110 +226,80 @@ namespace EventConnect.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("UserGroup", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("GroupId")
-                        .HasColumnType("int");
-
-                    b.HasKey("UserId", "GroupId");
-
-                    b.HasIndex("GroupId");
-
-                    b.ToTable("UserGroups");
-                });
-
             modelBuilder.Entity("UserHobbies", b =>
                 {
-                    b.Property<int>("HobbyId")
+                    b.Property<int>("HobbiesId")
                         .HasColumnType("int");
 
-                    b.Property<int>("UserId")
+                    b.Property<int>("UsersId")
                         .HasColumnType("int");
 
-                    b.HasKey("HobbyId", "UserId");
+                    b.HasKey("HobbiesId", "UsersId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UsersId");
 
                     b.ToTable("UserHobbies");
                 });
 
+            modelBuilder.Entity("Attendee", b =>
+                {
+                    b.HasOne("Event", null)
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Event", b =>
                 {
-                    b.HasOne("Group", "Group")
-                        .WithMany()
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("Localization", "Localization")
+                        .WithMany("Events")
+                        .HasForeignKey("LocalizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("User", "Organizer")
                         .WithMany("OrganizedEvents")
                         .HasForeignKey("OrganizerId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Group");
+                    b.Navigation("Localization");
 
                     b.Navigation("Organizer");
                 });
 
             modelBuilder.Entity("EventCategories", b =>
                 {
-                    b.HasOne("Event", null)
+                    b.HasOne("EventConnect.Entities.Hobby", null)
                         .WithMany()
-                        .HasForeignKey("EventId")
+                        .HasForeignKey("CategoriesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("EventConnect.Entities.Hobby", null)
+                    b.HasOne("Event", null)
                         .WithMany()
-                        .HasForeignKey("HobbyId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasForeignKey("EventsId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("EventConnect.Entities.EventParticipant", b =>
-                {
-                    b.HasOne("Event", "Event")
-                        .WithMany("Participants")
-                        .HasForeignKey("EventId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("User", "User")
-                        .WithMany("Events")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Event");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("EventConnect.Entities.RefreshToken", b =>
-                {
-                    b.HasOne("User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("User", b =>
                 {
                     b.HasOne("Address", "Address")
                         .WithMany()
-                        .HasForeignKey("AddressId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .HasForeignKey("AddressId");
 
                     b.HasOne("Role", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Address");
@@ -414,57 +307,29 @@ namespace EventConnect.Migrations
                     b.Navigation("Role");
                 });
 
-            modelBuilder.Entity("UserGroup", b =>
-                {
-                    b.HasOne("Group", "Group")
-                        .WithMany("UserGroups")
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("User", "User")
-                        .WithMany("UserGroups")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Group");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("UserHobbies", b =>
                 {
                     b.HasOne("EventConnect.Entities.Hobby", null)
                         .WithMany()
-                        .HasForeignKey("HobbyId")
+                        .HasForeignKey("HobbiesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("User", null)
                         .WithMany()
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("UsersId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Event", b =>
+            modelBuilder.Entity("Localization", b =>
                 {
-                    b.Navigation("Participants");
-                });
-
-            modelBuilder.Entity("Group", b =>
-                {
-                    b.Navigation("UserGroups");
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("User", b =>
                 {
-                    b.Navigation("Events");
-
                     b.Navigation("OrganizedEvents");
-
-                    b.Navigation("UserGroups");
                 });
 #pragma warning restore 612, 618
         }

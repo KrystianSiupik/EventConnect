@@ -10,6 +10,8 @@ namespace EventConnect.Models.Validators
     {
         public CreateEventDtoValidator(AppDbContext dbContext)
         {
+            RuleFor(x => x.PriceOfEntry)
+                .GreaterThanOrEqualTo(0);
 
             RuleFor(x => x.Categories)
                 .Custom((value, context) =>
@@ -27,18 +29,23 @@ namespace EventConnect.Models.Validators
                         }
                     }
                 });
-            RuleFor(x => x.GroupId)
+
+            RuleFor(x => x.OrganizerId)
                 .Custom((value, context) =>
                 {
-                    if (value != null)
+                    var Organizer = dbContext.Users.Find(value);
+                    if (Organizer == null)
                     {
-                        var GroupExists = dbContext.Groups
-                            .Any(g => g.Id == value);
+                        context.AddFailure("Organizer", "User does not exist");
+                    }
+                });
 
-                        if (!GroupExists)
-                        {
-                            context.AddFailure("Groups", "Group does not exist.");
-                        }
+            RuleFor(x => x.LocalizationId)
+                .Custom((value, context) => 
+                {
+                    var localization = dbContext.Localizations.Find(value);
+                    if (localization == null) {
+                        context.AddFailure("Localization", "Localization does not exist");
                     }
                 });
         }

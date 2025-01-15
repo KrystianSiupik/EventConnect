@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using EventConnect.Entities;
 using EventConnect.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,7 +19,6 @@ namespace EventConnect.Controllers
             _dbContext = dbContext;
         }
 
-        [Authorize]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Hobby>>> GetHobbies()
         {

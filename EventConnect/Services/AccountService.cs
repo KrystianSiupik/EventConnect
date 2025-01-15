@@ -13,25 +13,16 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using EventConnect.Exceptions;
 using Google.Apis.Auth;
-using Azure.Core;
-using Microsoft.AspNetCore.Components;
-using Org.BouncyCastle.Crypto.Parameters;
-using System.Security.Cryptography;
-using EventConnect.Entities;
 
 namespace EventConnect.Services
 {
     public interface IAccountService
     {
-        public object GenerateJwt(LoginDto dto);
-        public Task RegisterUser(RegisterUserDto dto);
+        public string GenerateJwt(LoginDto dto);
+        public Task<string> RegisterUser(RegisterUserDto dto);
         public Task<bool> AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description);
         public Task<GoogleJsonWebSignature.Payload> VerifyGoogleToken(string token);
         public Task<string> GenerateJwtForGoogleUser(GoogleJsonWebSignature.Payload payload);
-        public Task<bool> ConfirmEmail(string token, string email);
-        public Task<string> GeneratePasswordResetToken(string email);
-        public Task<bool> ResetPassword(string token, string email, string newPassword, string confirmPassword);
-
     }
 
     public class AccountService : IAccountService
@@ -39,18 +30,12 @@ namespace EventConnect.Services
         private readonly AppDbContext _dbContext;
         private readonly IPasswordHasher<User> _passwordHasher;
         private readonly AuthenticationSettings _authenticationSettings;
-        private readonly NavigationManager _navigationManager;
-        private readonly IEmailService _emailService;
-        private readonly IUserContextService _userContextService;
 
-        public AccountService(AppDbContext dbContext, IPasswordHasher<User> passwordHasher, AuthenticationSettings authenticationSettings, NavigationManager navigationManager, IEmailService emailService, IUserContextService userContextService)
+        public AccountService(AppDbContext dbContext, IPasswordHasher<User> passwordHasher, AuthenticationSettings authenticationSettings)
         {
             _authenticationSettings = authenticationSettings;
             _passwordHasher = passwordHasher;
             _dbContext = dbContext;
-            _navigationManager = navigationManager;
-            _emailService = emailService;
-            _userContextService = userContextService;
         }
 
         public async Task<GoogleJsonWebSignature.Payload> VerifyGoogleToken(string token)
@@ -100,86 +85,45 @@ namespace EventConnect.Services
             var tokenHandler = new JwtSecurityTokenHandler();
             return tokenHandler.WriteToken(token);
         }
-		public object GenerateJwt(LoginDto dto)
-		{
-			// Pobierz użytkownika z bazy danych
-			var user = _dbContext.Users
-				.Include(u => u.Role)
-				.FirstOrDefault(u => u.Email == dto.Email);
+        public string GenerateJwt(LoginDto dto)
+        {
+            var user = _dbContext.Users
+            .Include(u => u.Role)
+            .FirstOrDefault(u => u.Email == dto.Email);
 
-			if (user == null)
-			{
-				throw new BadRequestException("Invalid username or password");
-			}
+            if (user is null)
+            {
+                throw new BadRequestException("Invalid username or password");
+            }
 
-			if (!user.IsEmailConfirmed)
-			{
-				throw new ForbiddenException();
-			}
+            var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
+            if (result == PasswordVerificationResult.Failed)
+            {
+                throw new BadRequestException("Invalid username or password");
+            }
 
-			// Sprawdź poprawność hasła
-			var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
-			if (result == PasswordVerificationResult.Failed)
-			{
-				throw new BadRequestException("Invalid username or password");
-			}
+            var claims = new List<Claim>(){
 
-			// Przygotuj roszczenia (claims) do tokenu
-			var claims = new List<Claim>
-			{
-				new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-				new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
-				new Claim(ClaimTypes.Role, user.Role.Name)
-			};
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
+                new Claim(ClaimTypes.Role, $"{user.Role.Name}")
+            };
 
-			// Klucz i poświadczenia do podpisania tokenu
-			var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
-			var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
+            var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
+            var token = new JwtSecurityToken(_authenticationSettings.JwtIssuer,
+                _authenticationSettings.JwtIssuer,
+                claims,
+                expires: expires,
+                signingCredentials: cred);
 
-			// Ustaw ważność tokenu (czas życia access tokenu)
-			var expires = DateTime.Now.AddMinutes(_authenticationSettings.JwtExpireHours);
+            var tokenHandler = new JwtSecurityTokenHandler();
+            return tokenHandler.WriteToken(token);
 
-			// Utwórz token dostępu (access token)
-			var token = new JwtSecurityToken(
-				issuer: _authenticationSettings.JwtIssuer,
-				audience: _authenticationSettings.JwtIssuer,
-				claims: claims,
-				expires: expires,
-				signingCredentials: cred
-			);
+        }
 
-			// Wygeneruj odświeżający token (refresh token)
-			var refreshToken = GenerateRefreshToken();
-
-			// Zapisz refresh token w bazie lub go zaktualizuj
-			var userRefreshToken = _dbContext.RefreshTokens.FirstOrDefault(rt => rt.UserId == user.Id);
-			if (userRefreshToken == null)
-			{
-				_dbContext.RefreshTokens.Add(new RefreshToken
-				{
-					Token = refreshToken,
-					ExpiryDate = DateTime.Now.AddDays(7),
-					UserId = user.Id
-				});
-			}
-			else
-			{
-				userRefreshToken.Token = refreshToken;
-				userRefreshToken.ExpiryDate = DateTime.Now.AddDays(7);
-			}
-
-			_dbContext.SaveChanges();
-
-			// Zwróć oba tokeny w odpowiedzi
-			return new
-			{
-				AccessToken = new JwtSecurityTokenHandler().WriteToken(token),
-				RefreshToken = refreshToken
-			};
-		}
-
-
-		public async Task RegisterUser(RegisterUserDto dto)
+        public async Task<string> RegisterUser(RegisterUserDto dto)
         {
             var newUser = new User()
             {
@@ -187,8 +131,7 @@ namespace EventConnect.Services
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
                 RoleId = dto.RoleId,
-                IsFirstLogin = true,
-                IsEmailConfirmed = false
+                IsFirstLogin = true
             };
 
             var hashPassword = _passwordHasher.HashPassword(newUser, dto.Password);
@@ -197,80 +140,33 @@ namespace EventConnect.Services
             _dbContext.Users.Add(newUser);
             await _dbContext.SaveChangesAsync();
 
-            // Wysyłanie e-maila z linkiem weryfikacyjnym
-            await SendVerificationEmail(newUser);
-        }
-        private async Task SendVerificationEmail(User user)
-        {
-            var token = GenerateEmailConfirmationToken(user);
-            var confirmationLink = $"https://localhost:7127/api/account/confirm-email?token={token}&email={user.Email}";
-
-            await _emailService.SendEmailAsync(user.Email, "Confirm your email", $"Please confirm your email by clicking this link: <a href=\"{confirmationLink}\">Confirm Email</a>");
-        }
-        private string GenerateEmailConfirmationToken(User user)
-        {
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_authenticationSettings.JwtKey);
-            var tokenDescriptor = new SecurityTokenDescriptor
+            newUser.Role = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Id == newUser.RoleId);
+            if (newUser.Role == null)
             {
-                Subject = new ClaimsIdentity(new Claim[]
-                {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Email, user.Email)
-                }),
-                Expires = DateTime.Now.AddHours(24),
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
-            };
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
-        }
-
-        public async Task<bool> ConfirmEmail(string token, string email)
-        {
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_authenticationSettings.JwtKey);
-
-            var validationParameters = new TokenValidationParameters
+                throw new InvalidOperationException("Role not found for the new user.");
+            }
+            // Generowanie tokena JWT dla nowo utworzonego użytkownika
+            var claims = new List<Claim>
             {
-                IssuerSigningKey = new SymmetricSecurityKey(key),
-                ValidateAudience = false,
-                ValidateIssuer = false,
-                ClockSkew = TimeSpan.Zero
+                new Claim(ClaimTypes.NameIdentifier, newUser.Id.ToString()),
+                new Claim(ClaimTypes.Name, $"{newUser.FirstName} {newUser.LastName}"),
+                new Claim(ClaimTypes.Role, $"{newUser.Role.Name}")
             };
 
-            try
-            {
-                var principal = tokenHandler.ValidateToken(token, validationParameters, out SecurityToken validatedToken);
-                var userIdClaim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authenticationSettings.JwtKey));
+            var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var expires = DateTime.Now.AddHours(_authenticationSettings.JwtExpireHours);
 
-                Console.WriteLine($"Token: {token}");
-                Console.WriteLine($"UserIdClaim: {userIdClaim}");
+            var token = new JwtSecurityToken(
+                _authenticationSettings.JwtIssuer,
+                _authenticationSettings.JwtIssuer,
+                claims,
+                expires: expires,
+                signingCredentials: cred);
 
-                if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out var userId))
-                {
-                    Console.WriteLine("Invalid user ID in token.");
-                    return false;
-                }
-
-                var user = await _dbContext.Users.FindAsync(userId);
-                if (user == null || user.Email != email)
-                {
-                    Console.WriteLine("User not found or email mismatch.");
-                    return false;
-                }
-
-                user.IsEmailConfirmed = true;
-                await _dbContext.SaveChangesAsync();
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error in ConfirmEmail: {ex.Message}");
-                return false;
-            }
+            var tokenHandler = new JwtSecurityTokenHandler();
+            return tokenHandler.WriteToken(token); // Zwracamy token JWT
         }
-
 
         public async Task<bool> AssignHobbiesAndDescription(int userId, List<int> hobbyIds, string description)
         {
@@ -311,101 +207,6 @@ namespace EventConnect.Services
             }
         }
 
-        public async Task<string> GeneratePasswordResetToken(string email)
-        {
-            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
-            if (user == null)
-            {
-                throw new NotFoundException("User not found");
-            }
 
-            var token = GeneratePasswordResetToken(user);
-            await SendPasswordResetEmail(user, token);
-            return token;
-        }
-
-        private string GeneratePasswordResetToken(User user)
-        {
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_authenticationSettings.JwtKey);
-            var tokenDescriptor = new SecurityTokenDescriptor
-            {
-                Subject = new ClaimsIdentity(new Claim[]
-                {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Email)
-                }),
-                Expires = DateTime.Now.AddHours(1),
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
-            };
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
-        }
-
-        private async Task SendPasswordResetEmail(User user, string token)
-        {
-            var resetLink = $"https://localhost:44475/reset-password?token={token}&email={user.Email}";
-            await _emailService.SendEmailAsync(user.Email, "Reset your password", $"Please reset your password by clicking this link: <a href=\"{resetLink}\">Reset Password</a>");
-        }
-
-        public async Task<bool> ResetPassword(string token, string email, string newPassword, string confirmPassword)
-        {
-            if (newPassword != confirmPassword)
-            {
-                Console.WriteLine("Passwords do not match.");
-                return false;
-            }
-
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_authenticationSettings.JwtKey);
-
-            var validationParameters = new TokenValidationParameters
-            {
-                IssuerSigningKey = new SymmetricSecurityKey(key),
-                ValidateAudience = false,
-                ValidateIssuer = false,
-                ClockSkew = TimeSpan.Zero
-            };
-
-            try
-            {
-                var principal = tokenHandler.ValidateToken(token, validationParameters, out SecurityToken validatedToken);
-                var userIdClaim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-                if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out var userId))
-                {
-                    Console.WriteLine("Invalid user ID in token.");
-                    return false;
-                }
-
-                var user = await _dbContext.Users.FindAsync(userId);
-                if (user == null || user.Email != email)
-                {
-                    Console.WriteLine("User not found or email mismatch.");
-                    return false;
-                }
-
-                user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
-                await _dbContext.SaveChangesAsync();
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error in ResetPassword: {ex.Message}");
-                return false;
-            }
-        }
-
-		private string GenerateRefreshToken()
-		{
-			var randomNumber = new byte[32];
-			using (var rng = RandomNumberGenerator.Create())
-			{
-				rng.GetBytes(randomNumber);
-			}
-			return Convert.ToBase64String(randomNumber);
-		}
-
-	}
+    }
 }
