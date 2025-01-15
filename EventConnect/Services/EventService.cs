@@ -14,73 +14,8 @@ using EventConnect.Entities;
 using EventConnect.Models;
 using EventConnect.Projections;
 using Microsoft.AspNetCore.Authorization;
-using EventConnect.DTOs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Data.SqlClient;
-
-namespace EventConnect.Projections
-{
-	public static class EventProjection
-	{
-		public static EventDto MapToEventDto(Event e)
-		{
-			return new EventDto
-			{
-				Id = e.Id,
-				Name = e.Name,
-				Description = e.Description,
-				Organizer = new Event_OrganizerDto
-				{
-					FirstName = e.Organizer.FirstName,
-					LastName = e.Organizer.LastName,
-					Email = e.Organizer.Email
-				},
-				Group = GroupProjection.MapToGroupDto(e.Group),
-				MaxAttendance = e.MaxAttendance,
-				Latitude = e.Latitude,
-				Longitude = e.Longitude,
-				StartDate = e.StartDate,
-				EndDate = e.EndDate,
-				OrganizerId = e.OrganizerId,
-				Participants = e.Participants.Select(p => p.UserId).ToList(),
-				Categories = e.Categories.Select(a => a.Name).ToList()
-			};
-		}   
-	}
-
-	public static class GroupProjection
-	{
-		public static GroupDto? MapToGroupDto(Group? g)
-		{
-			if (g == null)
-			{
-				return null;
-			}
-
-			return new GroupDto
-			{
-				Id = g.Id,
-				Name = g.Name,
-				Description = g.Description
-			};
-		}
-	}
-
-	public static class UserProjection
-	{
-		public static UserDto MapToUserDto(User u)
-		{
-			return new UserDto
-			{
-				Id = u.Id,
-				FirstName = u.FirstName,
-				LastName = u.LastName,
-				Email = u.Email
-			};
-		}
-	}
-}
-
 
 namespace EventConnect.Services
 {
