@@ -290,50 +290,61 @@ namespace EventConnect.Services
 				.Include(e => e.Categories)
 				.Include(e => e.Organizer)
 				.Include(e => e.Group)
-					.ThenInclude(g => g.UserGroups)
+				.ThenInclude(g => g.UserGroups)
 				.AsQueryable();
-		
-		
+
 			if (!string.IsNullOrEmpty(filter.SearchPhrase))
 			{
 				query = query.Where(e => e.Name.ToLower().Contains(filter.SearchPhrase.ToLower()) ||
-										 (e.Description != null && e.Description.ToLower().Contains(filter.SearchPhrase.ToLower())));
+				                         (e.Description != null && e.Description.ToLower().Contains(filter.SearchPhrase.ToLower())));
 			}
-		
+
 			if (filter.Categories != null && filter.Categories.Any())
 			{
 				query = query.Where(e => e.Categories.Any(c => filter.Categories.Contains(c.Name)));
 			}
-		
+
 			if (filter.StartDate.HasValue)
 			{
 				query = query.Where(e => e.StartDate >= filter.StartDate);
 			}
-		
+
 			if (filter.EndDate.HasValue)
 			{
 				query = query.Where(e => e.EndDate <= filter.EndDate);
 			}
-		
+
+			if (filter.RadiusInKm.HasValue && filter.UserLatitude.HasValue && filter.UserLongitude.HasValue)
+			{
+				// Dodaj filtr odległości
+				const double EarthRadiusKm = 6371.0;
+
+				query = query.Where(e =>
+					(EarthRadiusKm *
+					 Math.Acos(
+						 Math.Sin(filter.UserLatitude.Value * Math.PI / 180) * Math.Sin(e.Latitude * Math.PI / 180) +
+						 Math.Cos(filter.UserLatitude.Value * Math.PI / 180) * Math.Cos(e.Latitude * Math.PI / 180) *
+						 Math.Cos((filter.UserLongitude.Value - e.Longitude) * Math.PI / 180)
+					 )) <= filter.RadiusInKm.Value);
+			}
+
 			var events = await query.ToListAsync();
-		
-			
-		
+
 			List<EventDto> eventsDto = new();
 			foreach (var eventSingle in events)
 			{
 				if (eventSingle == null)
 				{
-					continue; 
+					continue;
 				}
-		
+
 				var authorizationResult = await _authorizationService.AuthorizeAsync(_userContextService.User, eventSingle, new ResourceOperationRequirement(ResourceOperation.Read));
 				if (authorizationResult.Succeeded)
 				{
 					eventsDto.Add(Projections.EventProjection.MapToEventDto(eventSingle));
 				}
 			}
-		
+
 			return eventsDto;
 		}
 

@@ -11,5 +11,8 @@ namespace EventConnect.Models
         public List<string>? Categories { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-    }
+        public float? RadiusInKm { get; set; }
+        public float? UserLatitude { get; set; }
+        public float? UserLongitude { get; set; }
+	}
 }
